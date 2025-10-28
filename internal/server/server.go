@@ -18,6 +18,9 @@ type Server struct {
 func New(port string) *Server {
 	router := mux.NewRouter()
 
+	router.Use(Recovery())
+	router.Use(Logging())
+
 	srv := &http.Server{
 		Addr:         fmt.Sprintf(":%s", port),
 		Handler:      router,
@@ -26,14 +29,18 @@ func New(port string) *Server {
 		IdleTimeout:  60 * time.Second,
 	}
 
-	return &Server{
+	s := &Server{
 		router: router,
 		server: srv,
 	}
+
+	s.registerRoutes()
+
+	return s
 }
 
-func (s *Server) Router() *mux.Router {
-	return s.router
+func (s *Server) registerRoutes() {
+	s.router.HandleFunc("/health", HealthCheck).Methods("GET")
 }
 
 func (s *Server) Start() error {
