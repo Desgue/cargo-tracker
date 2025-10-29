@@ -1,8 +1,11 @@
 package server
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/defermenot/cargo-tracker/internal/response"
+)
 
 func HealthCheck(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusOK)
-	w.Write([]byte("OK"))
+	response.Text(w, http.StatusOK, http.StatusText(http.StatusOK))
 }

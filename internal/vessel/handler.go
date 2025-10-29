@@ -1,11 +1,11 @@
 package vessel
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
 
+	"github.com/defermenot/cargo-tracker/internal/response"
 	"github.com/gorilla/mux"
 	"github.com/rs/zerolog/log"
 )
@@ -19,16 +19,10 @@ func ListVessels(service IVesselService, w http.ResponseWriter, r *http.Request)
 	vessels, err := service.GetAll()
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to get vessels from service")
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		response.InternalError(w, http.StatusText(http.StatusInternalServerError))
 		return
 	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	if err := json.NewEncoder(w).Encode(vessels); err != nil {
-		log.Error().Err(err).Msg("Failed to encode vessels")
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
-		return
-	}
+	response.JSON(w, http.StatusOK, vessels)
 }
 
 func GetVessel(service IVesselService, w http.ResponseWriter, r *http.Request) {
@@ -36,24 +30,18 @@ func GetVessel(service IVesselService, w http.ResponseWriter, r *http.Request) {
 	idStr := vars["id"]
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		http.Error(w, "Invalid Vessel Id", http.StatusBadRequest)
+		response.BadRequest(w, "Invalid Vessel ID")
 		return
 	}
 	vessel, err := service.GetByID(id)
 	if errors.Is(err, ErrVesselNotFound) {
-		http.Error(w, err.Error(), http.StatusNotFound)
+		response.NotFound(w, err.Error())
 		return
 	}
 	if err != nil {
 		log.Error().Err(err).Int("id", id).Msg("Failed to get vessel from service")
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		response.InternalError(w, http.StatusText(http.StatusInternalServerError))
 		return
 	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	if err := json.NewEncoder(w).Encode(vessel); err != nil {
-		log.Error().Err(err).Msg("Failed to encode vessel")
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
-		return
-	}
+	response.JSON(w, http.StatusOK, vessel)
 }

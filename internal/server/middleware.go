@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/defermenot/cargo-tracker/internal/response"
 	"github.com/gorilla/mux"
 	"github.com/rs/zerolog/log"
 )
@@ -17,8 +18,7 @@ func Recovery() mux.MiddlewareFunc {
 						Any("panic", err).
 						Msg("Panic recovered")
 
-					w.WriteHeader(http.StatusInternalServerError)
-					w.Write([]byte("Internal Server Error"))
+					response.Text(w, http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
 				}
 			}()
 
