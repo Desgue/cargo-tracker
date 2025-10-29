@@ -16,6 +16,8 @@ func JSON(w http.ResponseWriter, status int, data any) {
 	w.WriteHeader(status)
 	if err := json.NewEncoder(w).Encode(data); err != nil {
 		log.Error().Err(err).Msg("Failed to encode JSON response")
+		InternalError(w, http.StatusText(http.StatusInternalServerError))
+		return
 	}
 }
 
