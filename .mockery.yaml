@@ -1,0 +1,7 @@
+packages:
+  github.com/defermenot/cargo-tracker/internal/vessel:
+    config:
+      all: true
+      dir: "{{.InterfaceDir}}/mocks"
+      filename: "mock_{{.InterfaceName}}.go"
+      pkgname: mocks

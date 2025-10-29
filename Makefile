@@ -1,4 +1,4 @@
-.PHONY: build run clean
+.PHONY: build run clean mock
 
 BINARY_NAME=cargo-tracker
 BUILD_DIR=bin
@@ -12,3 +12,6 @@ run: build
 
 clean:
 	@rm -rf $(BUILD_DIR)
+
+mock:
+	@mockery
