@@ -1,4 +1,4 @@
-.PHONY: build run clean mock
+.PHONY: build run clean mock test-unit
 
 BINARY_NAME=cargo-tracker
 BUILD_DIR=bin
@@ -15,3 +15,6 @@ clean:
 
 mock:
 	@mockery
+
+test-unit:
+	@go test -race -cover ./...
