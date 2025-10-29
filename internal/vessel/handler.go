@@ -30,7 +30,7 @@ func GetVessel(service IVesselService, w http.ResponseWriter, r *http.Request) {
 	idStr := vars["id"]
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		response.BadRequest(w, "Invalid Vessel ID")
+		response.BadRequest(w, ErrInvalidVesselID.Error())
 		return
 	}
 	vessel, err := service.GetByID(id)

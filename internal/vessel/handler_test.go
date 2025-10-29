@@ -101,7 +101,7 @@ func TestGetVessel(t *testing.T) {
 		var errResp response.ErrorResponse
 		err := json.NewDecoder(w.Body).Decode(&errResp)
 		assert.NoError(t, err)
-		assert.Equal(t, "Invalid Vessel ID", errResp.Error)
+		assert.Equal(t, vessel.ErrInvalidVesselID.Error(), errResp.Error)
 	})
 
 	t.Run("vessel not found", func(t *testing.T) {
