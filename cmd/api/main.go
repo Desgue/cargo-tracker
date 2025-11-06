@@ -10,6 +10,7 @@ import (
 
 	"github.com/defermenot/cargo-tracker/internal/cargo"
 	"github.com/defermenot/cargo-tracker/internal/server"
+	"github.com/defermenot/cargo-tracker/internal/tracking"
 	"github.com/defermenot/cargo-tracker/internal/vessel"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
@@ -19,7 +20,8 @@ func main() {
 	log.Logger = log.Output(zerolog.ConsoleWriter{Out: os.Stderr})
 	vesselService := vessel.NewService()
 	cargoService := cargo.NewService()
-	srv := server.New("8080", vesselService, cargoService)
+	trackingService := tracking.NewService()
+	srv := server.New("8080", vesselService, cargoService, trackingService)
 
 	go func() {
 		if err := srv.Start(); err != nil && err != http.ErrServerClosed {

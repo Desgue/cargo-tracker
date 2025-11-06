@@ -7,19 +7,21 @@ import (
 	"time"
 
 	"github.com/defermenot/cargo-tracker/internal/cargo"
+	"github.com/defermenot/cargo-tracker/internal/tracking"
 	"github.com/defermenot/cargo-tracker/internal/vessel"
 	"github.com/gorilla/mux"
 	"github.com/rs/zerolog/log"
 )
 
 type Server struct {
-	router        *mux.Router
-	server        *http.Server
-	vesselService vessel.IVesselService
-	cargoService  cargo.ICargoService
+	router          *mux.Router
+	server          *http.Server
+	vesselService   vessel.IVesselService
+	cargoService    cargo.ICargoService
+	trackingService tracking.ITrackingService
 }
 
-func New(port string, vesselService vessel.IVesselService, cargoService cargo.ICargoService) *Server {
+func New(port string, vesselService vessel.IVesselService, cargoService cargo.ICargoService, trackingService tracking.ITrackingService) *Server {
 	router := mux.NewRouter()
 
 	router.Use(Recovery())
@@ -34,10 +36,11 @@ func New(port string, vesselService vessel.IVesselService, cargoService cargo.IC
 	}
 
 	s := &Server{
-		router:        router,
-		server:        srv,
-		vesselService: vesselService,
-		cargoService:  cargoService,
+		router:          router,
+		server:          srv,
+		vesselService:   vesselService,
+		cargoService:    cargoService,
+		trackingService: trackingService,
 	}
 
 	s.registerRoutes()
@@ -70,6 +73,22 @@ func (s *Server) registerRoutes() {
 	s.router.HandleFunc("/cargos/{id}/status", func(w http.ResponseWriter, r *http.Request) {
 		cargo.UpdateCargoStatus(s.cargoService, w, r)
 	}).Methods("PUT")
+
+	s.router.HandleFunc("/tracking", func(w http.ResponseWriter, r *http.Request) {
+		tracking.ListTracking(s.trackingService, w, r)
+	}).Methods("GET")
+
+	s.router.HandleFunc("/tracking", func(w http.ResponseWriter, r *http.Request) {
+		tracking.CreateTracking(s.trackingService, w, r)
+	}).Methods("POST")
+
+	s.router.HandleFunc("/tracking/{id}", func(w http.ResponseWriter, r *http.Request) {
+		tracking.GetTracking(s.trackingService, w, r)
+	}).Methods("GET")
+
+	s.router.HandleFunc("/tracking/cargo/{cargoID}", func(w http.ResponseWriter, r *http.Request) {
+		tracking.GetTrackingByCargoID(s.trackingService, w, r)
+	}).Methods("GET")
 }
 
 func (s *Server) Start() error {
