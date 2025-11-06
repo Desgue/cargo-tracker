@@ -11,7 +11,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-type ICargoService interface {
+type IService interface {
 	Create(cargo Cargo) (*Cargo, error)
 	GetAll() ([]Cargo, error)
 	GetByID(id int) (*Cargo, error)
@@ -52,7 +52,7 @@ type UpdateStatusRequest struct {
 	Status Status `json:"status"`
 }
 
-func CreateCargo(service ICargoService, w http.ResponseWriter, r *http.Request) {
+func CreateCargo(service IService, w http.ResponseWriter, r *http.Request) {
 	var req CreateCargoRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		response.BadRequest(w, "invalid request body")
@@ -81,7 +81,7 @@ func CreateCargo(service ICargoService, w http.ResponseWriter, r *http.Request) 
 	response.JSON(w, http.StatusCreated, CargoResponse(*created))
 }
 
-func ListCargos(service ICargoService, w http.ResponseWriter, r *http.Request) {
+func ListCargos(service IService, w http.ResponseWriter, r *http.Request) {
 	cargos, err := service.GetAll()
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to get cargos from service")
@@ -95,7 +95,7 @@ func ListCargos(service ICargoService, w http.ResponseWriter, r *http.Request) {
 	response.JSON(w, http.StatusOK, cargoResponses)
 }
 
-func GetCargo(service ICargoService, w http.ResponseWriter, r *http.Request) {
+func GetCargo(service IService, w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	idStr := vars["id"]
 	id, err := strconv.Atoi(idStr)
@@ -118,7 +118,7 @@ func GetCargo(service ICargoService, w http.ResponseWriter, r *http.Request) {
 	response.JSON(w, http.StatusOK, cargo)
 }
 
-func UpdateCargoStatus(service ICargoService, w http.ResponseWriter, r *http.Request) {
+func UpdateCargoStatus(service IService, w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	idStr := vars["id"]
 	id, err := strconv.Atoi(idStr)

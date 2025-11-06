@@ -10,7 +10,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-type IVesselService interface {
+type IService interface {
 	GetAll() ([]Vessel, error)
 	GetByID(id int) (*Vessel, error)
 }
@@ -31,7 +31,7 @@ func VesselResponse(v Vessel) vesselResponse {
 	}
 }
 
-func ListVessels(service IVesselService, w http.ResponseWriter, r *http.Request) {
+func ListVessels(service IService, w http.ResponseWriter, r *http.Request) {
 	vessels, err := service.GetAll()
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to get vessels from service")
@@ -42,10 +42,10 @@ func ListVessels(service IVesselService, w http.ResponseWriter, r *http.Request)
 	for _, v := range vessels {
 		vesselResponses = append(vesselResponses, VesselResponse(v))
 	}
-	response.JSON(w, http.StatusOK, vessels)
+	response.JSON(w, http.StatusOK, vesselResponses)
 }
 
-func GetVessel(service IVesselService, w http.ResponseWriter, r *http.Request) {
+func GetVessel(service IService, w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	idStr := vars["id"]
 	id, err := strconv.Atoi(idStr)

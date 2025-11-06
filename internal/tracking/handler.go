@@ -11,7 +11,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-type ITrackingService interface {
+type IService interface {
 	Create(tracking Tracking) (*Tracking, error)
 	GetAll() ([]Tracking, error)
 	GetByID(id string) (*Tracking, error)
@@ -48,7 +48,7 @@ func TrackingResponse(t Tracking) trackingResponse {
 	}
 }
 
-func CreateTracking(service ITrackingService, w http.ResponseWriter, r *http.Request) {
+func CreateTracking(service IService, w http.ResponseWriter, r *http.Request) {
 	var req CreateTrackingRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		response.BadRequest(w, "invalid request body")
@@ -77,7 +77,7 @@ func CreateTracking(service ITrackingService, w http.ResponseWriter, r *http.Req
 	response.JSON(w, http.StatusCreated, TrackingResponse(*created))
 }
 
-func ListTracking(service ITrackingService, w http.ResponseWriter, r *http.Request) {
+func ListTracking(service IService, w http.ResponseWriter, r *http.Request) {
 	trackings, err := service.GetAll()
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to list tracking entries")
@@ -93,7 +93,7 @@ func ListTracking(service ITrackingService, w http.ResponseWriter, r *http.Reque
 	response.JSON(w, http.StatusOK, trackingResponses)
 }
 
-func GetTracking(service ITrackingService, w http.ResponseWriter, r *http.Request) {
+func GetTracking(service IService, w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id := vars["id"]
 
@@ -111,7 +111,7 @@ func GetTracking(service ITrackingService, w http.ResponseWriter, r *http.Reques
 	response.JSON(w, http.StatusOK, TrackingResponse(*tracking))
 }
 
-func GetTrackingByCargoID(service ITrackingService, w http.ResponseWriter, r *http.Request) {
+func GetTrackingByCargoID(service IService, w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	cargoID := vars["cargoID"]
 

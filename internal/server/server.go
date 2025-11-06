@@ -16,14 +16,19 @@ import (
 type Server struct {
 	router          *mux.Router
 	server          *http.Server
-	vesselService   vessel.IVesselService
-	cargoService    cargo.ICargoService
-	trackingService tracking.ITrackingService
+	vesselService   vessel.IService
+	cargoService    cargo.IService
+	trackingService tracking.IService
 }
 
-func New(port string, vesselService vessel.IVesselService, cargoService cargo.ICargoService, trackingService tracking.ITrackingService) *Server {
-	router := mux.NewRouter()
+func New(
+	port string,
+	vesselService vessel.IService,
+	cargoService cargo.IService,
+	trackingService tracking.IService,
+) *Server {
 
+	router := mux.NewRouter()
 	router.Use(Recovery())
 	router.Use(Logging())
 
