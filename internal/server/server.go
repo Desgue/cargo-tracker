@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/defermenot/cargo-tracker/internal/cargo"
 	"github.com/defermenot/cargo-tracker/internal/vessel"
 	"github.com/gorilla/mux"
 	"github.com/rs/zerolog/log"
@@ -15,9 +16,10 @@ type Server struct {
 	router        *mux.Router
 	server        *http.Server
 	vesselService vessel.IVesselService
+	cargoService  cargo.ICargoService
 }
 
-func New(port string, vesselService vessel.IVesselService) *Server {
+func New(port string, vesselService vessel.IVesselService, cargoService cargo.ICargoService) *Server {
 	router := mux.NewRouter()
 
 	router.Use(Recovery())
@@ -35,6 +37,7 @@ func New(port string, vesselService vessel.IVesselService) *Server {
 		router:        router,
 		server:        srv,
 		vesselService: vesselService,
+		cargoService:  cargoService,
 	}
 
 	s.registerRoutes()
@@ -51,6 +54,22 @@ func (s *Server) registerRoutes() {
 	s.router.HandleFunc("/vessels/{id}", func(w http.ResponseWriter, r *http.Request) {
 		vessel.GetVessel(s.vesselService, w, r)
 	}).Methods("GET")
+
+	s.router.HandleFunc("/cargos", func(w http.ResponseWriter, r *http.Request) {
+		cargo.ListCargos(s.cargoService, w, r)
+	}).Methods("GET")
+
+	s.router.HandleFunc("/cargos", func(w http.ResponseWriter, r *http.Request) {
+		cargo.CreateCargo(s.cargoService, w, r)
+	}).Methods("POST")
+
+	s.router.HandleFunc("/cargos/{id}", func(w http.ResponseWriter, r *http.Request) {
+		cargo.GetCargo(s.cargoService, w, r)
+	}).Methods("GET")
+
+	s.router.HandleFunc("/cargos/{id}/status", func(w http.ResponseWriter, r *http.Request) {
+		cargo.UpdateCargoStatus(s.cargoService, w, r)
+	}).Methods("PUT")
 }
 
 func (s *Server) Start() error {
