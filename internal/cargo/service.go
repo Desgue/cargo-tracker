@@ -5,12 +5,10 @@ type Service struct {
 }
 
 func NewService() *Service {
-	vesselID1 := 1
-	vesselID2 := 2
 	return &Service{
 		cargos: map[int]Cargo{
-			1: {ID: 1, TrackingID: "CRG001", Description: "Electronics", Origin: "Shanghai", Destination: "Rotterdam", Status: StatusInTransit, VesselID: &vesselID1},
-			2: {ID: 2, TrackingID: "CRG002", Description: "Furniture", Origin: "Singapore", Destination: "Los Angeles", Status: StatusPending, VesselID: &vesselID2},
+			1: {ID: 1, Description: "Electronics", Origin: "Shanghai", Destination: "Rotterdam", Status: StatusInTransit, VesselID: 1},
+			2: {ID: 2, Description: "Furniture", Origin: "Singapore", Destination: "Los Angeles", Status: StatusPending, VesselID: 2},
 		},
 	}
 }

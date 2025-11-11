@@ -23,7 +23,7 @@ type CreateCargoRequest struct {
 	Description string `json:"description"`
 	Origin      string `json:"origin"`
 	Destination string `json:"destination"`
-	VesselID    *int   `json:"vessel_id,omitempty"`
+	VesselID    int    `json:"vessel_id"`
 }
 
 type cargoResponse struct {
@@ -33,13 +33,12 @@ type cargoResponse struct {
 	Origin      string `json:"origin"`
 	Destination string `json:"destination"`
 	Status      Status `json:"status"`
-	VesselID    *int   `json:"vessel_id,omitempty"`
+	VesselID    int    `json:"vessel_id"`
 }
 
 func CargoResponse(c Cargo) cargoResponse {
 	return cargoResponse{
 		ID:          c.ID,
-		TrackingID:  c.TrackingID,
 		Description: c.Description,
 		Origin:      c.Origin,
 		Destination: c.Destination,
@@ -60,7 +59,6 @@ func CreateCargo(service IService, w http.ResponseWriter, r *http.Request) {
 	}
 
 	cargo := Cargo{
-		TrackingID:  req.TrackingID,
 		Description: req.Description,
 		Origin:      req.Origin,
 		Destination: req.Destination,

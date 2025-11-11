@@ -19,14 +19,12 @@ func TestCreateCargo(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		reqBody := cargo.CreateCargoRequest{
-			TrackingID:  "tracking-123",
 			Description: "Electronics",
 			Origin:      "Shanghai",
 			Destination: "Los Angeles",
 		}
 		expectedCargo := &cargo.Cargo{
 			ID:          1,
-			TrackingID:  "tracking-123",
 			Description: "Electronics",
 			Origin:      "Shanghai",
 			Destination: "Los Angeles",
@@ -34,7 +32,6 @@ func TestCreateCargo(t *testing.T) {
 		}
 
 		mockService.EXPECT().Create(cargo.Cargo{
-			TrackingID:  reqBody.TrackingID,
 			Description: reqBody.Description,
 			Origin:      reqBody.Origin,
 			Destination: reqBody.Destination,
@@ -53,7 +50,6 @@ func TestCreateCargo(t *testing.T) {
 		var response map[string]any
 		err := json.NewDecoder(w.Body).Decode(&response)
 		assert.NoError(t, err)
-		assert.Equal(t, "tracking-123", response["tracking_id"])
 		assert.Equal(t, "Electronics", response["description"])
 		assert.Equal(t, "Shanghai", response["origin"])
 		assert.Equal(t, "Los Angeles", response["destination"])
@@ -108,13 +104,13 @@ func TestCreateCargo(t *testing.T) {
 	t.Run("missing origin", func(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		reqBody := cargo.CreateCargoRequest{
-			TrackingID:  "tracking-123",
+
 			Description: "Electronics",
 			Destination: "Los Angeles",
 		}
 
 		mockService.EXPECT().Create(cargo.Cargo{
-			TrackingID:  reqBody.TrackingID,
+
 			Description: reqBody.Description,
 			Destination: reqBody.Destination,
 		}).Return(nil, cargo.ErrMissingOrigin)
@@ -137,13 +133,13 @@ func TestCreateCargo(t *testing.T) {
 	t.Run("missing destination", func(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		reqBody := cargo.CreateCargoRequest{
-			TrackingID:  "tracking-123",
+
 			Description: "Electronics",
 			Origin:      "Shanghai",
 		}
 
 		mockService.EXPECT().Create(cargo.Cargo{
-			TrackingID:  reqBody.TrackingID,
+
 			Description: reqBody.Description,
 			Origin:      reqBody.Origin,
 		}).Return(nil, cargo.ErrMissingDestination)
@@ -166,7 +162,7 @@ func TestCreateCargo(t *testing.T) {
 	t.Run("service error", func(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		reqBody := cargo.CreateCargoRequest{
-			TrackingID:  "tracking-123",
+
 			Description: "Electronics",
 			Origin:      "Shanghai",
 			Destination: "Los Angeles",
@@ -174,7 +170,7 @@ func TestCreateCargo(t *testing.T) {
 		serviceErr := errors.New("database connection failed")
 
 		mockService.EXPECT().Create(cargo.Cargo{
-			TrackingID:  reqBody.TrackingID,
+
 			Description: reqBody.Description,
 			Origin:      reqBody.Origin,
 			Destination: reqBody.Destination,
@@ -200,8 +196,8 @@ func TestListCargos(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		expectedCargos := []cargo.Cargo{
-			{ID: 1, TrackingID: "tracking-1", Description: "Electronics", Origin: "Shanghai", Destination: "LA", Status: cargo.StatusPending},
-			{ID: 2, TrackingID: "tracking-2", Description: "Furniture", Origin: "Tokyo", Destination: "NYC", Status: cargo.StatusInTransit},
+			{ID: 1, Description: "Electronics", Origin: "Shanghai", Destination: "LA", Status: cargo.StatusPending},
+			{ID: 2, Description: "Furniture", Origin: "Tokyo", Destination: "NYC", Status: cargo.StatusInTransit},
 		}
 
 		mockService.EXPECT().GetAll().Return(expectedCargos, nil)
@@ -218,7 +214,6 @@ func TestListCargos(t *testing.T) {
 		err := json.NewDecoder(w.Body).Decode(&actualCargos)
 		assert.NoError(t, err)
 		assert.Len(t, actualCargos, 2)
-		assert.Equal(t, "tracking-1", actualCargos[0]["tracking_id"])
 		assert.Equal(t, "Electronics", actualCargos[0]["description"])
 	})
 
@@ -247,8 +242,8 @@ func TestGetCargo(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		expectedCargo := &cargo.Cargo{
-			ID:          1,
-			TrackingID:  "tracking-123",
+			ID: 1,
+
 			Description: "Electronics",
 			Origin:      "Shanghai",
 			Destination: "Los Angeles",
@@ -339,8 +334,8 @@ func TestUpdateCargoStatus(t *testing.T) {
 			Status: cargo.StatusInTransit,
 		}
 		expectedCargo := &cargo.Cargo{
-			ID:          1,
-			TrackingID:  "tracking-123",
+			ID: 1,
+
 			Description: "Electronics",
 			Origin:      "Shanghai",
 			Destination: "Los Angeles",
