@@ -16,7 +16,7 @@ import (
 
 func TestListVessels(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
-		mockService := mocks.NewMockIVesselService(t)
+		mockService := mocks.NewMockIService(t)
 		expectedVessels := []vessel.Vessel{
 			{ID: 1, Name: "Vessel A", Capacity: 1000, CurrentLocation: "Port A"},
 			{ID: 2, Name: "Vessel B", Capacity: 2000, CurrentLocation: "Port B"},
@@ -39,7 +39,7 @@ func TestListVessels(t *testing.T) {
 	})
 
 	t.Run("service error", func(t *testing.T) {
-		mockService := mocks.NewMockIVesselService(t)
+		mockService := mocks.NewMockIService(t)
 		serviceErr := errors.New("database connection failed")
 
 		mockService.EXPECT().GetAll().Return(nil, serviceErr)
@@ -61,7 +61,7 @@ func TestListVessels(t *testing.T) {
 
 func TestGetVessel(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
-		mockService := mocks.NewMockIVesselService(t)
+		mockService := mocks.NewMockIService(t)
 		expectedVessel := &vessel.Vessel{
 			ID:              1,
 			Name:            "Vessel A",
@@ -87,7 +87,7 @@ func TestGetVessel(t *testing.T) {
 	})
 
 	t.Run("invalid id", func(t *testing.T) {
-		mockService := mocks.NewMockIVesselService(t)
+		mockService := mocks.NewMockIService(t)
 
 		req := httptest.NewRequest(http.MethodGet, "/vessels/abc", nil)
 		req = mux.SetURLVars(req, map[string]string{"id": "abc"})
@@ -105,7 +105,7 @@ func TestGetVessel(t *testing.T) {
 	})
 
 	t.Run("vessel not found", func(t *testing.T) {
-		mockService := mocks.NewMockIVesselService(t)
+		mockService := mocks.NewMockIService(t)
 
 		mockService.EXPECT().GetByID(999).Return(nil, vessel.ErrVesselNotFound)
 
@@ -125,7 +125,7 @@ func TestGetVessel(t *testing.T) {
 	})
 
 	t.Run("service error", func(t *testing.T) {
-		mockService := mocks.NewMockIVesselService(t)
+		mockService := mocks.NewMockIService(t)
 		serviceErr := errors.New("database connection failed")
 
 		mockService.EXPECT().GetByID(1).Return(nil, serviceErr)
