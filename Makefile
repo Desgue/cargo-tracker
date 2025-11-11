@@ -1,14 +1,7 @@
-.PHONY: build run clean mock test-unit
+.PHONY: clean mock test-unit up down logs-api logs-db
 
 BINARY_NAME=cargo-tracker
 BUILD_DIR=bin
-
-build:
-	@mkdir -p $(BUILD_DIR)
-	@go build -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/api
-
-run: build
-	@./$(BUILD_DIR)/$(BINARY_NAME)
 
 clean:
 	@rm -rf $(BUILD_DIR)
@@ -18,3 +11,15 @@ mock:
 
 test-unit:
 	@go test -race -cover ./...
+
+up:
+	@docker compose up --build -d
+
+down:
+	@docker compose down
+
+logs-api:
+	@docker compose logs app
+
+logs-db:
+	@docker compose logs postgres

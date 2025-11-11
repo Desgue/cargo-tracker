@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:latest
+    container_name: cargo-tracker-db
+    environment:
+      POSTGRES_USER: cargo_user
+      POSTGRES_PASSWORD: cargo_pass
+      POSTGRES_DB: cargo_tracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cargo_user -d cargo_tracker"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cargo-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cargo-tracker-api
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgres://cargo_user:cargo_pass@postgres:5432/cargo_tracker?sslmode=disable
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: cargo_user
+      DB_PASSWORD: cargo_pass
+      DB_NAME: cargo_tracker
+      DB_SSLMODE: disable
+      LOG_LEVEL: info
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cargo-network
+
+volumes:
+  postgres_data:
+
+networks:
+  cargo-network:
+    driver: bridge
