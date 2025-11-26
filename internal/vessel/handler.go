@@ -1,9 +1,9 @@
 package vessel
 
 import (
+	"context"
 	"errors"
 	"net/http"
-	"strconv"
 
 	"github.com/defermenot/cargo-tracker/internal/response"
 	"github.com/gorilla/mux"
@@ -11,19 +11,19 @@ import (
 )
 
 type IService interface {
-	GetAll() ([]Vessel, error)
-	GetByID(id int) (*Vessel, error)
+	GetAll(ctx context.Context) ([]Vessel, error)
+	GetByID(ctx context.Context, id string) (*Vessel, error)
 }
 
-type vesselResponse struct {
-	ID              int    `json:"id"`
+type VesselResponse struct {
+	ID              string `json:"id"`
 	Name            string `json:"name"`
 	Capacity        int    `json:"capacity"`
 	CurrentLocation string `json:"current_location"`
 }
 
-func VesselResponse(v Vessel) vesselResponse {
-	return vesselResponse{
+func toVesselResponse(v Vessel) VesselResponse {
+	return VesselResponse{
 		ID:              v.ID,
 		Name:            v.Name,
 		Capacity:        v.Capacity,
@@ -32,34 +32,29 @@ func VesselResponse(v Vessel) vesselResponse {
 }
 
 func ListVessels(service IService, w http.ResponseWriter, r *http.Request) {
-	vessels, err := service.GetAll()
+	vessels, err := service.GetAll(r.Context())
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to get vessels from service")
 		response.InternalError(w, http.StatusText(http.StatusInternalServerError))
 		return
 	}
-	var vesselResponses []vesselResponse
+	var vesselResponses []VesselResponse
 	for _, v := range vessels {
-		vesselResponses = append(vesselResponses, VesselResponse(v))
+		vesselResponses = append(vesselResponses, toVesselResponse(v))
 	}
 	response.JSON(w, http.StatusOK, vesselResponses)
 }
 
 func GetVessel(service IService, w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
-	idStr := vars["id"]
-	id, err := strconv.Atoi(idStr)
-	if err != nil {
-		response.BadRequest(w, ErrInvalidVesselID.Error())
-		return
-	}
-	vessel, err := service.GetByID(id)
+	id := vars["id"]
+	vessel, err := service.GetByID(r.Context(), id)
 	if errors.Is(err, ErrVesselNotFound) {
 		response.NotFound(w, err.Error())
 		return
 	}
 	if err != nil {
-		log.Error().Err(err).Int("id", id).Msg("Failed to get vessel from service")
+		log.Error().Err(err).Str("id", id).Msg("Failed to get vessel from service")
 		response.InternalError(w, http.StatusText(http.StatusInternalServerError))
 		return
 	}

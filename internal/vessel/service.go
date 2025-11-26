@@ -1,30 +1,33 @@
 package vessel
 
+import "context"
+
+type Storage interface {
+	GetAll(ctx context.Context) ([]Vessel, error)
+	GetByID(ctx context.Context, id string) (*Vessel, error)
+}
 type Service struct {
-	vessels map[int]Vessel
+	storage Storage
 }
 
-func NewService() *Service {
+func NewService(storage Storage) *Service {
 	return &Service{
-		vessels: map[int]Vessel{
-			1: {ID: 1, Name: "Ocean Voyager", Capacity: 5000, CurrentLocation: "Port of Rotterdam"},
-			2: {ID: 2, Name: "Sea Master", Capacity: 3000, CurrentLocation: "Port of Singapore"},
-		},
+		storage: storage,
 	}
 }
 
-func (s *Service) GetAll() ([]Vessel, error) {
-	vessels := make([]Vessel, 0, len(s.vessels))
-	for _, v := range s.vessels {
-		vessels = append(vessels, v)
+func (s *Service) GetAll(ctx context.Context) ([]Vessel, error) {
+	vessels, err := s.storage.GetAll(ctx)
+	if err != nil {
+		return nil, err
 	}
 	return vessels, nil
 }
 
-func (s *Service) GetByID(id int) (*Vessel, error) {
-	vessel, ok := s.vessels[id]
-	if !ok {
-		return nil, ErrVesselNotFound
+func (s *Service) GetByID(ctx context.Context, id string) (*Vessel, error) {
+	vessel, err := s.storage.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
 	}
-	return &vessel, nil
+	return vessel, nil
 }

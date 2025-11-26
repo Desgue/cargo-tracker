@@ -5,6 +5,8 @@
 package mocks
 
 import (
+	"context"
+
 	"github.com/defermenot/cargo-tracker/internal/vessel"
 	mock "github.com/stretchr/testify/mock"
 )
@@ -37,8 +39,8 @@ func (_m *MockIService) EXPECT() *MockIService_Expecter {
 }
 
 // GetAll provides a mock function for the type MockIService
-func (_mock *MockIService) GetAll() ([]vessel.Vessel, error) {
-	ret := _mock.Called()
+func (_mock *MockIService) GetAll(ctx context.Context) ([]vessel.Vessel, error) {
+	ret := _mock.Called(ctx)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetAll")
@@ -46,18 +48,18 @@ func (_mock *MockIService) GetAll() ([]vessel.Vessel, error) {
 
 	var r0 []vessel.Vessel
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() ([]vessel.Vessel, error)); ok {
-		return returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(context.Context) ([]vessel.Vessel, error)); ok {
+		return returnFunc(ctx)
 	}
-	if returnFunc, ok := ret.Get(0).(func() []vessel.Vessel); ok {
-		r0 = returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(context.Context) []vessel.Vessel); ok {
+		r0 = returnFunc(ctx)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]vessel.Vessel)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
+	if returnFunc, ok := ret.Get(1).(func(context.Context) error); ok {
+		r1 = returnFunc(ctx)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -70,13 +72,20 @@ type MockIService_GetAll_Call struct {
 }
 
 // GetAll is a helper method to define mock.On call
-func (_e *MockIService_Expecter) GetAll() *MockIService_GetAll_Call {
-	return &MockIService_GetAll_Call{Call: _e.mock.On("GetAll")}
+//   - ctx context.Context
+func (_e *MockIService_Expecter) GetAll(ctx interface{}) *MockIService_GetAll_Call {
+	return &MockIService_GetAll_Call{Call: _e.mock.On("GetAll", ctx)}
 }
 
-func (_c *MockIService_GetAll_Call) Run(run func()) *MockIService_GetAll_Call {
+func (_c *MockIService_GetAll_Call) Run(run func(ctx context.Context)) *MockIService_GetAll_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
@@ -86,14 +95,14 @@ func (_c *MockIService_GetAll_Call) Return(vessels []vessel.Vessel, err error) *
 	return _c
 }
 
-func (_c *MockIService_GetAll_Call) RunAndReturn(run func() ([]vessel.Vessel, error)) *MockIService_GetAll_Call {
+func (_c *MockIService_GetAll_Call) RunAndReturn(run func(ctx context.Context) ([]vessel.Vessel, error)) *MockIService_GetAll_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // GetByID provides a mock function for the type MockIService
-func (_mock *MockIService) GetByID(id int) (*vessel.Vessel, error) {
-	ret := _mock.Called(id)
+func (_mock *MockIService) GetByID(ctx context.Context, id string) (*vessel.Vessel, error) {
+	ret := _mock.Called(ctx, id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetByID")
@@ -101,18 +110,18 @@ func (_mock *MockIService) GetByID(id int) (*vessel.Vessel, error) {
 
 	var r0 *vessel.Vessel
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(int) (*vessel.Vessel, error)); ok {
-		return returnFunc(id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*vessel.Vessel, error)); ok {
+		return returnFunc(ctx, id)
 	}
-	if returnFunc, ok := ret.Get(0).(func(int) *vessel.Vessel); ok {
-		r0 = returnFunc(id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *vessel.Vessel); ok {
+		r0 = returnFunc(ctx, id)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*vessel.Vessel)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(int) error); ok {
-		r1 = returnFunc(id)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
+		r1 = returnFunc(ctx, id)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -125,19 +134,25 @@ type MockIService_GetByID_Call struct {
 }
 
 // GetByID is a helper method to define mock.On call
-//   - id int
-func (_e *MockIService_Expecter) GetByID(id interface{}) *MockIService_GetByID_Call {
-	return &MockIService_GetByID_Call{Call: _e.mock.On("GetByID", id)}
+//   - ctx context.Context
+//   - id string
+func (_e *MockIService_Expecter) GetByID(ctx interface{}, id interface{}) *MockIService_GetByID_Call {
+	return &MockIService_GetByID_Call{Call: _e.mock.On("GetByID", ctx, id)}
 }
 
-func (_c *MockIService_GetByID_Call) Run(run func(id int)) *MockIService_GetByID_Call {
+func (_c *MockIService_GetByID_Call) Run(run func(ctx context.Context, id string)) *MockIService_GetByID_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 int
+		var arg0 context.Context
 		if args[0] != nil {
-			arg0 = args[0].(int)
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
 		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
@@ -148,7 +163,7 @@ func (_c *MockIService_GetByID_Call) Return(vessel1 *vessel.Vessel, err error) *
 	return _c
 }
 
-func (_c *MockIService_GetByID_Call) RunAndReturn(run func(id int) (*vessel.Vessel, error)) *MockIService_GetByID_Call {
+func (_c *MockIService_GetByID_Call) RunAndReturn(run func(ctx context.Context, id string) (*vessel.Vessel, error)) *MockIService_GetByID_Call {
 	_c.Call.Return(run)
 	return _c
 }
