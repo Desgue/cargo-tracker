@@ -67,7 +67,7 @@ func CreateTracking(service IService, w http.ResponseWriter, r *http.Request) {
 	created, err := service.Create(r.Context(), tracking)
 	if err != nil {
 		if errors.Is(err, ErrMissingCargoID) || errors.Is(err, ErrMissingLocation) ||
-			errors.Is(err, ErrInvalidStatus) {
+			errors.Is(err, ErrInvalidStatus) || errors.Is(err, ErrCargoNotFound) {
 			response.BadRequest(w, err.Error())
 			return
 		}

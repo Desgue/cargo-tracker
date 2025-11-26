@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
@@ -81,6 +82,9 @@ func (s *PostgresStorage) Create(ctx context.Context, cargo Cargo) (*Cargo, erro
 	var id int
 	err := s.db.QueryRowContext(ctx, query, cargo.VesselID, cargo.Description, cargo.Origin, cargo.Destination, cargo.Status).Scan(&id)
 	if err != nil {
+		if strings.Contains(err.Error(), "foreign key constraint") && strings.Contains(err.Error(), "vessel_id") {
+			return nil, ErrVesselNotFound
+		}
 		log.Error().Ctx(ctx).Err(err).Msg("Failed to create cargo in database")
 		return nil, err
 	}

@@ -68,7 +68,8 @@ func CreateCargo(service IService, w http.ResponseWriter, r *http.Request) {
 
 	created, err := service.Create(r.Context(), cargo)
 	if err != nil {
-		if errors.Is(err, ErrMissingTrackingID) || errors.Is(err, ErrMissingOrigin) || errors.Is(err, ErrMissingDestination) {
+		if errors.Is(err, ErrMissingTrackingID) || errors.Is(err, ErrMissingOrigin) ||
+		   errors.Is(err, ErrMissingDestination) || errors.Is(err, ErrVesselNotFound) {
 			response.BadRequest(w, err.Error())
 			return
 		}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -60,6 +61,9 @@ func (s *PostgresStorage) Create(ctx context.Context, tracking Tracking) (*Track
 	var id uuid.UUID
 	err := s.db.QueryRowContext(ctx, query, tracking.CargoID, tracking.Location, tracking.Status, tracking.Timestamp).Scan(&id)
 	if err != nil {
+		if strings.Contains(err.Error(), "foreign key constraint") && strings.Contains(err.Error(), "cargo_id") {
+			return nil, ErrCargoNotFound
+		}
 		log.Error().Ctx(ctx).Err(err).Msg("Failed to create tracking in database")
 		return nil, err
 	}
