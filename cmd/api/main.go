@@ -31,8 +31,12 @@ func main() {
 	vesselStore := vessel.NewPostgresStorage(db)
 	vesselService := vessel.NewService(vesselStore)
 
-	cargoService := cargo.NewService()
-	trackingService := tracking.NewService()
+	cargoStore := cargo.NewPostgresStorage(db)
+	cargoService := cargo.NewService(cargoStore)
+
+	trackingStore := tracking.NewPostgresStorage(db)
+	trackingService := tracking.NewService(trackingStore)
+
 	srv := server.New("8080", vesselService, cargoService, trackingService)
 
 	go func() {

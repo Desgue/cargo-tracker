@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/defermenot/cargo-tracker/internal/response"
+	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 	"github.com/rs/zerolog/log"
 )
@@ -48,6 +49,12 @@ func ListVessels(service IService, w http.ResponseWriter, r *http.Request) {
 func GetVessel(service IService, w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id := vars["id"]
+
+	if _, err := uuid.Parse(id); err != nil {
+		response.BadRequest(w, ErrInvalidVesselID.Error())
+		return
+	}
+
 	vessel, err := service.GetByID(r.Context(), id)
 	if errors.Is(err, ErrVesselNotFound) {
 		response.NotFound(w, err.Error())
