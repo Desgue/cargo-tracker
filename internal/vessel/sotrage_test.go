@@ -109,3 +109,46 @@ func TestPostgresStorage_GetByID(t *testing.T) {
 	assert.Equal(t, 2000, vessel.Capacity)
 	assert.Equal(t, "Port B", vessel.CurrentLocation)
 }
+
+func TestPostgresStorage_GetByID_NotFound(t *testing.T) {
+	db, cleanup := setupTestDB(t)
+	defer cleanup()
+
+	storage := NewPostgresStorage(db)
+
+	vessel, err := storage.GetByID(context.Background(), "99999999-9999-9999-9999-999999999999")
+	assert.Error(t, err)
+	assert.Equal(t, ErrVesselNotFound, err)
+	assert.Nil(t, vessel)
+}
+
+func TestPostgresStorage_Create(t *testing.T) {
+	db, cleanup := setupTestDB(t)
+	defer cleanup()
+
+	storage := NewPostgresStorage(db)
+
+	newVessel := Vessel{
+		Name:            "New Test Vessel",
+		Capacity:        5000,
+		CurrentLocation: "Port D",
+	}
+
+	created, err := storage.Create(context.Background(), newVessel)
+	require.NoError(t, err)
+	assert.NotNil(t, created)
+	assert.NotEmpty(t, created.ID)
+	assert.Equal(t, newVessel.Name, created.Name)
+	assert.Equal(t, newVessel.Capacity, created.Capacity)
+	assert.Equal(t, newVessel.CurrentLocation, created.CurrentLocation)
+
+	// Verify the UUID is valid
+	_, err = uuid.Parse(created.ID)
+	assert.NoError(t, err)
+
+	// Verify it was actually saved
+	fetched, err := storage.GetByID(context.Background(), created.ID)
+	require.NoError(t, err)
+	assert.Equal(t, created.ID, fetched.ID)
+	assert.Equal(t, created.Name, fetched.Name)
+}
