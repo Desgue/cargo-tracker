@@ -13,6 +13,7 @@ import (
 	"github.com/defermenot/cargo-tracker/internal/response"
 	"github.com/gorilla/mux"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 )
 
 func TestCreateCargo(t *testing.T) {
@@ -31,7 +32,7 @@ func TestCreateCargo(t *testing.T) {
 			Status:      cargo.StatusPending,
 		}
 
-		mockService.EXPECT().Create(cargo.Cargo{
+		mockService.EXPECT().Create(mock.Anything, cargo.Cargo{
 			Description: reqBody.Description,
 			Origin:      reqBody.Origin,
 			Destination: reqBody.Destination,
@@ -80,7 +81,7 @@ func TestCreateCargo(t *testing.T) {
 			Destination: "Los Angeles",
 		}
 
-		mockService.EXPECT().Create(cargo.Cargo{
+		mockService.EXPECT().Create(mock.Anything, cargo.Cargo{
 			Description: reqBody.Description,
 			Origin:      reqBody.Origin,
 			Destination: reqBody.Destination,
@@ -109,7 +110,7 @@ func TestCreateCargo(t *testing.T) {
 			Destination: "Los Angeles",
 		}
 
-		mockService.EXPECT().Create(cargo.Cargo{
+		mockService.EXPECT().Create(mock.Anything, cargo.Cargo{
 
 			Description: reqBody.Description,
 			Destination: reqBody.Destination,
@@ -138,7 +139,7 @@ func TestCreateCargo(t *testing.T) {
 			Origin:      "Shanghai",
 		}
 
-		mockService.EXPECT().Create(cargo.Cargo{
+		mockService.EXPECT().Create(mock.Anything, cargo.Cargo{
 
 			Description: reqBody.Description,
 			Origin:      reqBody.Origin,
@@ -169,7 +170,7 @@ func TestCreateCargo(t *testing.T) {
 		}
 		serviceErr := errors.New("database connection failed")
 
-		mockService.EXPECT().Create(cargo.Cargo{
+		mockService.EXPECT().Create(mock.Anything, cargo.Cargo{
 
 			Description: reqBody.Description,
 			Origin:      reqBody.Origin,
@@ -200,7 +201,7 @@ func TestListCargos(t *testing.T) {
 			{ID: 2, Description: "Furniture", Origin: "Tokyo", Destination: "NYC", Status: cargo.StatusInTransit},
 		}
 
-		mockService.EXPECT().GetAll().Return(expectedCargos, nil)
+		mockService.EXPECT().GetAll(mock.Anything).Return(expectedCargos, nil)
 
 		req := httptest.NewRequest(http.MethodGet, "/cargo", nil)
 		w := httptest.NewRecorder()
@@ -221,7 +222,7 @@ func TestListCargos(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		serviceErr := errors.New("database connection failed")
 
-		mockService.EXPECT().GetAll().Return(nil, serviceErr)
+		mockService.EXPECT().GetAll(mock.Anything).Return(nil, serviceErr)
 
 		req := httptest.NewRequest(http.MethodGet, "/cargo", nil)
 		w := httptest.NewRecorder()
@@ -250,7 +251,7 @@ func TestGetCargo(t *testing.T) {
 			Status:      cargo.StatusPending,
 		}
 
-		mockService.EXPECT().GetByID(1).Return(expectedCargo, nil)
+		mockService.EXPECT().GetByID(mock.Anything,1).Return(expectedCargo, nil)
 
 		req := httptest.NewRequest(http.MethodGet, "/cargo/1", nil)
 		req = mux.SetURLVars(req, map[string]string{"id": "1"})
@@ -288,7 +289,7 @@ func TestGetCargo(t *testing.T) {
 	t.Run("cargo not found", func(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 
-		mockService.EXPECT().GetByID(999).Return(nil, cargo.ErrCargoNotFound)
+		mockService.EXPECT().GetByID(mock.Anything,999).Return(nil, cargo.ErrCargoNotFound)
 
 		req := httptest.NewRequest(http.MethodGet, "/cargo/999", nil)
 		req = mux.SetURLVars(req, map[string]string{"id": "999"})
@@ -309,7 +310,7 @@ func TestGetCargo(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		serviceErr := errors.New("database connection failed")
 
-		mockService.EXPECT().GetByID(1).Return(nil, serviceErr)
+		mockService.EXPECT().GetByID(mock.Anything,1).Return(nil, serviceErr)
 
 		req := httptest.NewRequest(http.MethodGet, "/cargo/1", nil)
 		req = mux.SetURLVars(req, map[string]string{"id": "1"})
@@ -342,7 +343,7 @@ func TestUpdateCargoStatus(t *testing.T) {
 			Status:      cargo.StatusInTransit,
 		}
 
-		mockService.EXPECT().UpdateStatus(1, cargo.StatusInTransit).Return(expectedCargo, nil)
+		mockService.EXPECT().UpdateStatus(mock.Anything,1, cargo.StatusInTransit).Return(expectedCargo, nil)
 
 		body, _ := json.Marshal(reqBody)
 		req := httptest.NewRequest(http.MethodPatch, "/cargo/1/status", bytes.NewBuffer(body))
@@ -406,7 +407,7 @@ func TestUpdateCargoStatus(t *testing.T) {
 			Status: cargo.StatusInTransit,
 		}
 
-		mockService.EXPECT().UpdateStatus(999, cargo.StatusInTransit).Return(nil, cargo.ErrCargoNotFound)
+		mockService.EXPECT().UpdateStatus(mock.Anything,999, cargo.StatusInTransit).Return(nil, cargo.ErrCargoNotFound)
 
 		body, _ := json.Marshal(reqBody)
 		req := httptest.NewRequest(http.MethodPatch, "/cargo/999/status", bytes.NewBuffer(body))
@@ -430,7 +431,7 @@ func TestUpdateCargoStatus(t *testing.T) {
 			Status: "Invalid Status",
 		}
 
-		mockService.EXPECT().UpdateStatus(1, cargo.Status("Invalid Status")).Return(nil, cargo.ErrInvalidStatus)
+		mockService.EXPECT().UpdateStatus(mock.Anything,1, cargo.Status("Invalid Status")).Return(nil, cargo.ErrInvalidStatus)
 
 		body, _ := json.Marshal(reqBody)
 		req := httptest.NewRequest(http.MethodPatch, "/cargo/1/status", bytes.NewBuffer(body))
@@ -455,7 +456,7 @@ func TestUpdateCargoStatus(t *testing.T) {
 		}
 		serviceErr := errors.New("database connection failed")
 
-		mockService.EXPECT().UpdateStatus(1, cargo.StatusInTransit).Return(nil, serviceErr)
+		mockService.EXPECT().UpdateStatus(mock.Anything,1, cargo.StatusInTransit).Return(nil, serviceErr)
 
 		body, _ := json.Marshal(reqBody)
 		req := httptest.NewRequest(http.MethodPatch, "/cargo/1/status", bytes.NewBuffer(body))

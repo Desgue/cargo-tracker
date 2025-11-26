@@ -1,6 +1,7 @@
 package cargo
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -12,10 +13,10 @@ import (
 )
 
 type IService interface {
-	Create(cargo Cargo) (*Cargo, error)
-	GetAll() ([]Cargo, error)
-	GetByID(id int) (*Cargo, error)
-	UpdateStatus(id int, status Status) (*Cargo, error)
+	Create(ctx context.Context, cargo Cargo) (*Cargo, error)
+	GetAll(ctx context.Context) ([]Cargo, error)
+	GetByID(ctx context.Context, id int) (*Cargo, error)
+	UpdateStatus(ctx context.Context, id int, status Status) (*Cargo, error)
 }
 
 type CreateCargoRequest struct {
@@ -23,7 +24,7 @@ type CreateCargoRequest struct {
 	Description string `json:"description"`
 	Origin      string `json:"origin"`
 	Destination string `json:"destination"`
-	VesselID    int    `json:"vessel_id"`
+	VesselID    string `json:"vessel_id"`
 }
 
 type cargoResponse struct {
@@ -33,7 +34,7 @@ type cargoResponse struct {
 	Origin      string `json:"origin"`
 	Destination string `json:"destination"`
 	Status      Status `json:"status"`
-	VesselID    int    `json:"vessel_id"`
+	VesselID    string `json:"vessel_id"`
 }
 
 func CargoResponse(c Cargo) cargoResponse {
@@ -65,7 +66,7 @@ func CreateCargo(service IService, w http.ResponseWriter, r *http.Request) {
 		VesselID:    req.VesselID,
 	}
 
-	created, err := service.Create(cargo)
+	created, err := service.Create(r.Context(), cargo)
 	if err != nil {
 		if errors.Is(err, ErrMissingTrackingID) || errors.Is(err, ErrMissingOrigin) || errors.Is(err, ErrMissingDestination) {
 			response.BadRequest(w, err.Error())
@@ -80,7 +81,7 @@ func CreateCargo(service IService, w http.ResponseWriter, r *http.Request) {
 }
 
 func ListCargos(service IService, w http.ResponseWriter, r *http.Request) {
-	cargos, err := service.GetAll()
+	cargos, err := service.GetAll(r.Context())
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to get cargos from service")
 		response.InternalError(w, http.StatusText(http.StatusInternalServerError))
@@ -102,7 +103,7 @@ func GetCargo(service IService, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	cargo, err := service.GetByID(id)
+	cargo, err := service.GetByID(r.Context(), id)
 	if errors.Is(err, ErrCargoNotFound) {
 		response.NotFound(w, err.Error())
 		return
@@ -131,7 +132,7 @@ func UpdateCargoStatus(service IService, w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	cargo, err := service.UpdateStatus(id, req.Status)
+	cargo, err := service.UpdateStatus(r.Context(), id, req.Status)
 	if errors.Is(err, ErrCargoNotFound) {
 		response.NotFound(w, err.Error())
 		return

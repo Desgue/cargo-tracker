@@ -10,7 +10,7 @@ const (
 
 type Cargo struct {
 	ID          int    `json:"id"`
-	VesselID    int    `json:"vessel_id"`
+	VesselID    string `json:"vessel_id"`
 	Description string `json:"description"`
 	Origin      string `json:"origin"`
 	Destination string `json:"destination"`

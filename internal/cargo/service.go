@@ -1,45 +1,37 @@
 package cargo
 
+import "context"
+
 type Service struct {
-	cargos map[int]Cargo
+	storage Storage
 }
 
-func NewService() *Service {
+func NewService(storage Storage) *Service {
 	return &Service{
-		cargos: map[int]Cargo{
-			1: {ID: 1, Description: "Electronics", Origin: "Shanghai", Destination: "Rotterdam", Status: StatusInTransit, VesselID: 1},
-			2: {ID: 2, Description: "Furniture", Origin: "Singapore", Destination: "Los Angeles", Status: StatusPending, VesselID: 2},
-		},
+		storage: storage,
 	}
 }
 
-func (s *Service) GetAll() ([]Cargo, error) {
-	cargos := make([]Cargo, 0, len(s.cargos))
-	for _, c := range s.cargos {
-		cargos = append(cargos, c)
+func (s *Service) GetAll(ctx context.Context) ([]Cargo, error) {
+	cargos, err := s.storage.GetAll(ctx)
+	if err != nil {
+		return nil, err
 	}
 	return cargos, nil
 }
 
-func (s *Service) GetByID(id int) (*Cargo, error) {
-	cargo, ok := s.cargos[id]
-	if !ok {
-		return nil, ErrCargoNotFound
+func (s *Service) GetByID(ctx context.Context, id int) (*Cargo, error) {
+	cargo, err := s.storage.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
 	}
-	return &cargo, nil
+	return cargo, nil
 }
 
-func (s *Service) Create(cargo Cargo) (*Cargo, error) {
-	s.cargos[cargo.ID] = cargo
-	return &cargo, nil
+func (s *Service) Create(ctx context.Context, cargo Cargo) (*Cargo, error) {
+	return s.storage.Create(ctx, cargo)
 }
 
-func (s *Service) UpdateStatus(id int, status Status) (*Cargo, error) {
-	cargo, ok := s.cargos[id]
-	if !ok {
-		return nil, ErrCargoNotFound
-	}
-	cargo.Status = status
-	s.cargos[id] = cargo
-	return &cargo, nil
+func (s *Service) UpdateStatus(ctx context.Context, id int, status Status) (*Cargo, error) {
+	return s.storage.UpdateStatus(ctx, id, status)
 }
