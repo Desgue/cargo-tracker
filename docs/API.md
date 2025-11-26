@@ -69,6 +69,49 @@ GET /vessels/{id}
 }
 ```
 
+### Create Vessel
+
+```http
+POST /vessels
+Content-Type: application/json
+```
+
+**Request Body**
+```json
+{
+  "name": "Pacific Dream",
+  "capacity": 75000,
+  "current_location": "Port of Singapore"
+}
+```
+
+**Fields**
+- `name` (string, required) - Vessel name
+- `capacity` (integer, required) - Vessel capacity (must be greater than 0)
+- `current_location` (string, required) - Current location of the vessel
+
+**Response 201 Created**
+```json
+{
+  "id": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+  "name": "Pacific Dream",
+  "capacity": 75000,
+  "current_location": "Port of Singapore"
+}
+```
+
+**Response 400 Bad Request**
+```json
+{
+  "error": "name is required"
+}
+```
+
+Possible validation errors:
+- `"name is required"` - Missing or empty name
+- `"capacity must be greater than zero"` - Invalid capacity
+- `"current location is required"` - Missing or empty location
+
 ## Cargos
 
 ### List All Cargos
@@ -85,7 +128,7 @@ GET /cargos
     "description": "Electronics shipment",
     "origin": "Shanghai",
     "destination": "Los Angeles",
-    "status": "in_transit",
+    "status": "In Transit",
     "vessel_id": "vessel-1"
   }
 ]
@@ -121,7 +164,7 @@ Content-Type: application/json
   "description": "Electronics shipment",
   "origin": "Shanghai",
   "destination": "Los Angeles",
-  "status": "pending",
+  "status": "Pending",
   "vessel_id": "vessel-1"
 }
 ```
@@ -149,7 +192,7 @@ GET /cargos/{id}
   "description": "Electronics shipment",
   "origin": "Shanghai",
   "destination": "Los Angeles",
-  "status": "in_transit",
+  "status": "In Transit",
   "vessel_id": "vessel-1"
 }
 ```
@@ -180,7 +223,7 @@ Content-Type: application/json
 
 **Fields**
 - `status` (string, required) - New cargo status
-  - Valid values: `pending`, `in_transit`, `delivered`
+  - Valid values: `Pending`, `In Transit`, `Delivered`
 
 **Response 200 OK**
 ```json
@@ -189,7 +232,7 @@ Content-Type: application/json
   "description": "Electronics shipment",
   "origin": "Shanghai",
   "destination": "Los Angeles",
-  "status": "delivered",
+  "status": "Delivered",
   "vessel_id": "vessel-1"
 }
 ```
@@ -385,7 +428,7 @@ curl -X POST http://localhost:8080/tracking \
 # 5. Update cargo status
 curl -X PUT http://localhost:8080/cargos/1/status \
   -H "Content-Type: application/json" \
-  -d '{"status": "in_transit"}'
+  -d '{"status": "In Transit"}'
 
 # 6. View tracking history for cargo
 curl http://localhost:8080/tracking/cargo/1
