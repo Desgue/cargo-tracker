@@ -63,3 +63,16 @@ func (s *PostgresStorage) GetByID(ctx context.Context, id string) (*Vessel, erro
 	vessel := model.ToVessel()
 	return &vessel, nil
 }
+
+func (s *PostgresStorage) Create(ctx context.Context, vessel Vessel) (*Vessel, error) {
+	query := `INSERT INTO vessels (name, capacity, current_location)
+			  VALUES ($1, $2, $3) RETURNING id`
+	var id uuid.UUID
+	err := s.db.QueryRowContext(ctx, query, vessel.Name, vessel.Capacity, vessel.CurrentLocation).Scan(&id)
+	if err != nil {
+		log.Error().Ctx(ctx).Err(err).Msg("Failed to create vessel in database")
+		return nil, err
+	}
+	vessel.ID = id.String()
+	return &vessel, nil
+}

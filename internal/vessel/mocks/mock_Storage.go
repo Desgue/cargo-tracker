@@ -38,6 +38,74 @@ func (_m *MockStorage) EXPECT() *MockStorage_Expecter {
 	return &MockStorage_Expecter{mock: &_m.Mock}
 }
 
+// Create provides a mock function for the type MockStorage
+func (_mock *MockStorage) Create(ctx context.Context, vessel1 vessel.Vessel) (*vessel.Vessel, error) {
+	ret := _mock.Called(ctx, vessel1)
+
+	if len(ret) == 0 {
+		panic("no return value specified for Create")
+	}
+
+	var r0 *vessel.Vessel
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, vessel.Vessel) (*vessel.Vessel, error)); ok {
+		return returnFunc(ctx, vessel1)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, vessel.Vessel) *vessel.Vessel); ok {
+		r0 = returnFunc(ctx, vessel1)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*vessel.Vessel)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, vessel.Vessel) error); ok {
+		r1 = returnFunc(ctx, vessel1)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockStorage_Create_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Create'
+type MockStorage_Create_Call struct {
+	*mock.Call
+}
+
+// Create is a helper method to define mock.On call
+//   - ctx context.Context
+//   - vessel1 vessel.Vessel
+func (_e *MockStorage_Expecter) Create(ctx interface{}, vessel1 interface{}) *MockStorage_Create_Call {
+	return &MockStorage_Create_Call{Call: _e.mock.On("Create", ctx, vessel1)}
+}
+
+func (_c *MockStorage_Create_Call) Run(run func(ctx context.Context, vessel1 vessel.Vessel)) *MockStorage_Create_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 vessel.Vessel
+		if args[1] != nil {
+			arg1 = args[1].(vessel.Vessel)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStorage_Create_Call) Return(vessel11 *vessel.Vessel, err error) *MockStorage_Create_Call {
+	_c.Call.Return(vessel11, err)
+	return _c
+}
+
+func (_c *MockStorage_Create_Call) RunAndReturn(run func(ctx context.Context, vessel1 vessel.Vessel) (*vessel.Vessel, error)) *MockStorage_Create_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetAll provides a mock function for the type MockStorage
 func (_mock *MockStorage) GetAll(ctx context.Context) ([]vessel.Vessel, error) {
 	ret := _mock.Called(ctx)

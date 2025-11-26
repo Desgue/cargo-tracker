@@ -59,6 +59,10 @@ func (s *Server) registerRoutes() {
 		vessel.ListVessels(s.vesselService, w, r)
 	}).Methods("GET")
 
+	s.router.HandleFunc("/vessels", func(w http.ResponseWriter, r *http.Request) {
+		vessel.CreateVessel(s.vesselService, w, r)
+	}).Methods("POST")
+
 	s.router.HandleFunc("/vessels/{id}", func(w http.ResponseWriter, r *http.Request) {
 		vessel.GetVessel(s.vesselService, w, r)
 	}).Methods("GET")

@@ -2,6 +2,7 @@ package vessel
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 
@@ -14,6 +15,13 @@ import (
 type IService interface {
 	GetAll(ctx context.Context) ([]Vessel, error)
 	GetByID(ctx context.Context, id string) (*Vessel, error)
+	Create(ctx context.Context, vessel Vessel) (*Vessel, error)
+}
+
+type CreateVesselRequest struct {
+	Name            string `json:"name"`
+	Capacity        int    `json:"capacity"`
+	CurrentLocation string `json:"current_location"`
 }
 
 type VesselResponse struct {
@@ -66,4 +74,31 @@ func GetVessel(service IService, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	response.JSON(w, http.StatusOK, VesselResponse(*vessel))
+}
+
+func CreateVessel(service IService, w http.ResponseWriter, r *http.Request) {
+	var req CreateVesselRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		response.BadRequest(w, "invalid request body")
+		return
+	}
+
+	vessel := Vessel{
+		Name:            req.Name,
+		Capacity:        req.Capacity,
+		CurrentLocation: req.CurrentLocation,
+	}
+
+	created, err := service.Create(r.Context(), vessel)
+	if err != nil {
+		if errors.Is(err, ErrMissingName) || errors.Is(err, ErrInvalidCapacity) || errors.Is(err, ErrMissingLocation) {
+			response.BadRequest(w, err.Error())
+			return
+		}
+		log.Error().Err(err).Msg("Failed to create vessel")
+		response.InternalError(w, http.StatusText(http.StatusInternalServerError))
+		return
+	}
+
+	response.JSON(w, http.StatusCreated, toVesselResponse(*created))
 }
