@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/defermenot/cargo-tracker/internal/cargo"
+	"github.com/defermenot/cargo-tracker/internal/cfg"
+	"github.com/defermenot/cargo-tracker/internal/database"
 	"github.com/defermenot/cargo-tracker/internal/server"
 	"github.com/defermenot/cargo-tracker/internal/tracking"
 	"github.com/defermenot/cargo-tracker/internal/vessel"
@@ -18,7 +20,17 @@ import (
 
 func main() {
 	log.Logger = log.Output(zerolog.ConsoleWriter{Out: os.Stderr})
-	vesselService := vessel.NewService()
+
+	cfg := cfg.LoadConfig()
+	db, err := database.ConnectPostgres(cfg.DatabaseDSN)
+	if err != nil {
+		log.Fatal().Err(err).Msg("Failed to connect to the database")
+	}
+	defer db.Close()
+
+	vesselStore := vessel.NewPostgresStorage(db)
+	vesselService := vessel.NewService(vesselStore)
+
 	cargoService := cargo.NewService()
 	trackingService := tracking.NewService()
 	srv := server.New("8080", vesselService, cargoService, trackingService)
