@@ -5,6 +5,8 @@
 package mocks
 
 import (
+	"context"
+
 	"github.com/defermenot/cargo-tracker/internal/tracking"
 	mock "github.com/stretchr/testify/mock"
 )
@@ -37,8 +39,8 @@ func (_m *MockIService) EXPECT() *MockIService_Expecter {
 }
 
 // Create provides a mock function for the type MockIService
-func (_mock *MockIService) Create(tracking1 tracking.Tracking) (*tracking.Tracking, error) {
-	ret := _mock.Called(tracking1)
+func (_mock *MockIService) Create(ctx context.Context, tracking1 tracking.Tracking) (*tracking.Tracking, error) {
+	ret := _mock.Called(ctx, tracking1)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Create")
@@ -46,18 +48,18 @@ func (_mock *MockIService) Create(tracking1 tracking.Tracking) (*tracking.Tracki
 
 	var r0 *tracking.Tracking
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(tracking.Tracking) (*tracking.Tracking, error)); ok {
-		return returnFunc(tracking1)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, tracking.Tracking) (*tracking.Tracking, error)); ok {
+		return returnFunc(ctx, tracking1)
 	}
-	if returnFunc, ok := ret.Get(0).(func(tracking.Tracking) *tracking.Tracking); ok {
-		r0 = returnFunc(tracking1)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, tracking.Tracking) *tracking.Tracking); ok {
+		r0 = returnFunc(ctx, tracking1)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*tracking.Tracking)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(tracking.Tracking) error); ok {
-		r1 = returnFunc(tracking1)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, tracking.Tracking) error); ok {
+		r1 = returnFunc(ctx, tracking1)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -70,19 +72,25 @@ type MockIService_Create_Call struct {
 }
 
 // Create is a helper method to define mock.On call
+//   - ctx context.Context
 //   - tracking1 tracking.Tracking
-func (_e *MockIService_Expecter) Create(tracking1 interface{}) *MockIService_Create_Call {
-	return &MockIService_Create_Call{Call: _e.mock.On("Create", tracking1)}
+func (_e *MockIService_Expecter) Create(ctx interface{}, tracking1 interface{}) *MockIService_Create_Call {
+	return &MockIService_Create_Call{Call: _e.mock.On("Create", ctx, tracking1)}
 }
 
-func (_c *MockIService_Create_Call) Run(run func(tracking1 tracking.Tracking)) *MockIService_Create_Call {
+func (_c *MockIService_Create_Call) Run(run func(ctx context.Context, tracking1 tracking.Tracking)) *MockIService_Create_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 tracking.Tracking
+		var arg0 context.Context
 		if args[0] != nil {
-			arg0 = args[0].(tracking.Tracking)
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 tracking.Tracking
+		if args[1] != nil {
+			arg1 = args[1].(tracking.Tracking)
 		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
@@ -93,14 +101,14 @@ func (_c *MockIService_Create_Call) Return(tracking11 *tracking.Tracking, err er
 	return _c
 }
 
-func (_c *MockIService_Create_Call) RunAndReturn(run func(tracking1 tracking.Tracking) (*tracking.Tracking, error)) *MockIService_Create_Call {
+func (_c *MockIService_Create_Call) RunAndReturn(run func(ctx context.Context, tracking1 tracking.Tracking) (*tracking.Tracking, error)) *MockIService_Create_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // GetAll provides a mock function for the type MockIService
-func (_mock *MockIService) GetAll() ([]tracking.Tracking, error) {
-	ret := _mock.Called()
+func (_mock *MockIService) GetAll(ctx context.Context) ([]tracking.Tracking, error) {
+	ret := _mock.Called(ctx)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetAll")
@@ -108,18 +116,18 @@ func (_mock *MockIService) GetAll() ([]tracking.Tracking, error) {
 
 	var r0 []tracking.Tracking
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() ([]tracking.Tracking, error)); ok {
-		return returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(context.Context) ([]tracking.Tracking, error)); ok {
+		return returnFunc(ctx)
 	}
-	if returnFunc, ok := ret.Get(0).(func() []tracking.Tracking); ok {
-		r0 = returnFunc()
+	if returnFunc, ok := ret.Get(0).(func(context.Context) []tracking.Tracking); ok {
+		r0 = returnFunc(ctx)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]tracking.Tracking)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func() error); ok {
-		r1 = returnFunc()
+	if returnFunc, ok := ret.Get(1).(func(context.Context) error); ok {
+		r1 = returnFunc(ctx)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -132,13 +140,20 @@ type MockIService_GetAll_Call struct {
 }
 
 // GetAll is a helper method to define mock.On call
-func (_e *MockIService_Expecter) GetAll() *MockIService_GetAll_Call {
-	return &MockIService_GetAll_Call{Call: _e.mock.On("GetAll")}
+//   - ctx context.Context
+func (_e *MockIService_Expecter) GetAll(ctx interface{}) *MockIService_GetAll_Call {
+	return &MockIService_GetAll_Call{Call: _e.mock.On("GetAll", ctx)}
 }
 
-func (_c *MockIService_GetAll_Call) Run(run func()) *MockIService_GetAll_Call {
+func (_c *MockIService_GetAll_Call) Run(run func(ctx context.Context)) *MockIService_GetAll_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run()
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		run(
+			arg0,
+		)
 	})
 	return _c
 }
@@ -148,14 +163,14 @@ func (_c *MockIService_GetAll_Call) Return(trackings []tracking.Tracking, err er
 	return _c
 }
 
-func (_c *MockIService_GetAll_Call) RunAndReturn(run func() ([]tracking.Tracking, error)) *MockIService_GetAll_Call {
+func (_c *MockIService_GetAll_Call) RunAndReturn(run func(ctx context.Context) ([]tracking.Tracking, error)) *MockIService_GetAll_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // GetByCargoID provides a mock function for the type MockIService
-func (_mock *MockIService) GetByCargoID(cargoID string) ([]tracking.Tracking, error) {
-	ret := _mock.Called(cargoID)
+func (_mock *MockIService) GetByCargoID(ctx context.Context, cargoID int) ([]tracking.Tracking, error) {
+	ret := _mock.Called(ctx, cargoID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetByCargoID")
@@ -163,18 +178,18 @@ func (_mock *MockIService) GetByCargoID(cargoID string) ([]tracking.Tracking, er
 
 	var r0 []tracking.Tracking
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string) ([]tracking.Tracking, error)); ok {
-		return returnFunc(cargoID)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int) ([]tracking.Tracking, error)); ok {
+		return returnFunc(ctx, cargoID)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string) []tracking.Tracking); ok {
-		r0 = returnFunc(cargoID)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int) []tracking.Tracking); ok {
+		r0 = returnFunc(ctx, cargoID)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]tracking.Tracking)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
-		r1 = returnFunc(cargoID)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int) error); ok {
+		r1 = returnFunc(ctx, cargoID)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -187,19 +202,25 @@ type MockIService_GetByCargoID_Call struct {
 }
 
 // GetByCargoID is a helper method to define mock.On call
-//   - cargoID string
-func (_e *MockIService_Expecter) GetByCargoID(cargoID interface{}) *MockIService_GetByCargoID_Call {
-	return &MockIService_GetByCargoID_Call{Call: _e.mock.On("GetByCargoID", cargoID)}
+//   - ctx context.Context
+//   - cargoID int
+func (_e *MockIService_Expecter) GetByCargoID(ctx interface{}, cargoID interface{}) *MockIService_GetByCargoID_Call {
+	return &MockIService_GetByCargoID_Call{Call: _e.mock.On("GetByCargoID", ctx, cargoID)}
 }
 
-func (_c *MockIService_GetByCargoID_Call) Run(run func(cargoID string)) *MockIService_GetByCargoID_Call {
+func (_c *MockIService_GetByCargoID_Call) Run(run func(ctx context.Context, cargoID int)) *MockIService_GetByCargoID_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
+		var arg0 context.Context
 		if args[0] != nil {
-			arg0 = args[0].(string)
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
 		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
@@ -210,14 +231,14 @@ func (_c *MockIService_GetByCargoID_Call) Return(trackings []tracking.Tracking, 
 	return _c
 }
 
-func (_c *MockIService_GetByCargoID_Call) RunAndReturn(run func(cargoID string) ([]tracking.Tracking, error)) *MockIService_GetByCargoID_Call {
+func (_c *MockIService_GetByCargoID_Call) RunAndReturn(run func(ctx context.Context, cargoID int) ([]tracking.Tracking, error)) *MockIService_GetByCargoID_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // GetByID provides a mock function for the type MockIService
-func (_mock *MockIService) GetByID(id string) (*tracking.Tracking, error) {
-	ret := _mock.Called(id)
+func (_mock *MockIService) GetByID(ctx context.Context, id string) (*tracking.Tracking, error) {
+	ret := _mock.Called(ctx, id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetByID")
@@ -225,18 +246,18 @@ func (_mock *MockIService) GetByID(id string) (*tracking.Tracking, error) {
 
 	var r0 *tracking.Tracking
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string) (*tracking.Tracking, error)); ok {
-		return returnFunc(id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*tracking.Tracking, error)); ok {
+		return returnFunc(ctx, id)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string) *tracking.Tracking); ok {
-		r0 = returnFunc(id)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *tracking.Tracking); ok {
+		r0 = returnFunc(ctx, id)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*tracking.Tracking)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
-		r1 = returnFunc(id)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
+		r1 = returnFunc(ctx, id)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -249,19 +270,25 @@ type MockIService_GetByID_Call struct {
 }
 
 // GetByID is a helper method to define mock.On call
+//   - ctx context.Context
 //   - id string
-func (_e *MockIService_Expecter) GetByID(id interface{}) *MockIService_GetByID_Call {
-	return &MockIService_GetByID_Call{Call: _e.mock.On("GetByID", id)}
+func (_e *MockIService_Expecter) GetByID(ctx interface{}, id interface{}) *MockIService_GetByID_Call {
+	return &MockIService_GetByID_Call{Call: _e.mock.On("GetByID", ctx, id)}
 }
 
-func (_c *MockIService_GetByID_Call) Run(run func(id string)) *MockIService_GetByID_Call {
+func (_c *MockIService_GetByID_Call) Run(run func(ctx context.Context, id string)) *MockIService_GetByID_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
+		var arg0 context.Context
 		if args[0] != nil {
-			arg0 = args[0].(string)
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
 		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
@@ -272,7 +299,7 @@ func (_c *MockIService_GetByID_Call) Return(tracking1 *tracking.Tracking, err er
 	return _c
 }
 
-func (_c *MockIService_GetByID_Call) RunAndReturn(run func(id string) (*tracking.Tracking, error)) *MockIService_GetByID_Call {
+func (_c *MockIService_GetByID_Call) RunAndReturn(run func(ctx context.Context, id string) (*tracking.Tracking, error)) *MockIService_GetByID_Call {
 	_c.Call.Return(run)
 	return _c
 }

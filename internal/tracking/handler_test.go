@@ -14,6 +14,7 @@ import (
 	"github.com/defermenot/cargo-tracker/internal/tracking/mocks"
 	"github.com/gorilla/mux"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 )
 
 func TestCreateTracking(t *testing.T) {
@@ -21,20 +22,20 @@ func TestCreateTracking(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		now := time.Now().UTC()
 		reqBody := tracking.CreateTrackingRequest{
-			CargoID:   "cargo-123",
+			CargoID:   123,
 			Location:  "Port A",
 			Status:    tracking.StatusInTransit,
 			Timestamp: now,
 		}
 		expectedTracking := &tracking.Tracking{
 			ID:        "tracking-123",
-			CargoID:   "cargo-123",
+			CargoID:   123,
 			Location:  "Port A",
 			Status:    tracking.StatusInTransit,
 			Timestamp: now,
 		}
 
-		mockService.EXPECT().Create(tracking.Tracking{
+		mockService.EXPECT().Create(mock.Anything, tracking.Tracking{
 			CargoID:   reqBody.CargoID,
 			Location:  reqBody.Location,
 			Status:    reqBody.Status,
@@ -53,7 +54,7 @@ func TestCreateTracking(t *testing.T) {
 		var response map[string]any
 		err := json.NewDecoder(w.Body).Decode(&response)
 		assert.NoError(t, err)
-		assert.Equal(t, "cargo-123", response["cargo_id"])
+		assert.Equal(t, float64(123), response["cargo_id"])
 		assert.Equal(t, "Port A", response["location"])
 		assert.Equal(t, "in_transit", response["status"])
 	})
@@ -84,7 +85,7 @@ func TestCreateTracking(t *testing.T) {
 			Timestamp: now,
 		}
 
-		mockService.EXPECT().Create(tracking.Tracking{
+		mockService.EXPECT().Create(mock.Anything, tracking.Tracking{
 			Location:  reqBody.Location,
 			Status:    reqBody.Status,
 			Timestamp: reqBody.Timestamp,
@@ -109,12 +110,12 @@ func TestCreateTracking(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		now := time.Now().UTC()
 		reqBody := tracking.CreateTrackingRequest{
-			CargoID:   "cargo-123",
+			CargoID:   123,
 			Status:    tracking.StatusInTransit,
 			Timestamp: now,
 		}
 
-		mockService.EXPECT().Create(tracking.Tracking{
+		mockService.EXPECT().Create(mock.Anything, tracking.Tracking{
 			CargoID:   reqBody.CargoID,
 			Status:    reqBody.Status,
 			Timestamp: reqBody.Timestamp,
@@ -139,13 +140,13 @@ func TestCreateTracking(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		now := time.Now().UTC()
 		reqBody := tracking.CreateTrackingRequest{
-			CargoID:   "cargo-123",
+			CargoID:   123,
 			Location:  "Port A",
 			Status:    "invalid_status",
 			Timestamp: now,
 		}
 
-		mockService.EXPECT().Create(tracking.Tracking{
+		mockService.EXPECT().Create(mock.Anything, tracking.Tracking{
 			CargoID:   reqBody.CargoID,
 			Location:  reqBody.Location,
 			Status:    reqBody.Status,
@@ -171,14 +172,14 @@ func TestCreateTracking(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		now := time.Now().UTC()
 		reqBody := tracking.CreateTrackingRequest{
-			CargoID:   "cargo-123",
+			CargoID:   123,
 			Location:  "Port A",
 			Status:    tracking.StatusInTransit,
 			Timestamp: now,
 		}
 		serviceErr := errors.New("database connection failed")
 
-		mockService.EXPECT().Create(tracking.Tracking{
+		mockService.EXPECT().Create(mock.Anything, tracking.Tracking{
 			CargoID:   reqBody.CargoID,
 			Location:  reqBody.Location,
 			Status:    reqBody.Status,
@@ -206,11 +207,11 @@ func TestListTracking(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		now := time.Now().UTC()
 		expectedTrackings := []tracking.Tracking{
-			{ID: "tracking-1", CargoID: "cargo-1", Location: "Port A", Status: tracking.StatusInTransit, Timestamp: now},
-			{ID: "tracking-2", CargoID: "cargo-2", Location: "Port B", Status: tracking.StatusDelivered, Timestamp: now},
+			{ID: "tracking-1", CargoID: 1, Location: "Port A", Status: tracking.StatusInTransit, Timestamp: now},
+			{ID: "tracking-2", CargoID: 2, Location: "Port B", Status: tracking.StatusDelivered, Timestamp: now},
 		}
 
-		mockService.EXPECT().GetAll().Return(expectedTrackings, nil)
+		mockService.EXPECT().GetAll(mock.Anything).Return(expectedTrackings, nil)
 
 		req := httptest.NewRequest(http.MethodGet, "/tracking", nil)
 		w := httptest.NewRecorder()
@@ -224,7 +225,7 @@ func TestListTracking(t *testing.T) {
 		err := json.NewDecoder(w.Body).Decode(&actualTrackings)
 		assert.NoError(t, err)
 		assert.Len(t, actualTrackings, 2)
-		assert.Equal(t, "cargo-1", actualTrackings[0]["cargo_id"])
+		assert.Equal(t, float64(1), actualTrackings[0]["cargo_id"])
 		assert.Equal(t, "Port A", actualTrackings[0]["location"])
 	})
 
@@ -232,7 +233,7 @@ func TestListTracking(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		serviceErr := errors.New("database connection failed")
 
-		mockService.EXPECT().GetAll().Return(nil, serviceErr)
+		mockService.EXPECT().GetAll(mock.Anything).Return(nil, serviceErr)
 
 		req := httptest.NewRequest(http.MethodGet, "/tracking", nil)
 		w := httptest.NewRecorder()
@@ -255,13 +256,13 @@ func TestGetTracking(t *testing.T) {
 		now := time.Now().UTC()
 		expectedTracking := &tracking.Tracking{
 			ID:        "tracking-123",
-			CargoID:   "cargo-123",
+			CargoID:   123,
 			Location:  "Port A",
 			Status:    tracking.StatusInTransit,
 			Timestamp: now,
 		}
 
-		mockService.EXPECT().GetByID("tracking-123").Return(expectedTracking, nil)
+		mockService.EXPECT().GetByID(mock.Anything,"tracking-123").Return(expectedTracking, nil)
 
 		req := httptest.NewRequest(http.MethodGet, "/tracking/tracking-123", nil)
 		req = mux.SetURLVars(req, map[string]string{"id": "tracking-123"})
@@ -276,14 +277,14 @@ func TestGetTracking(t *testing.T) {
 		err := json.NewDecoder(w.Body).Decode(&response)
 		assert.NoError(t, err)
 		assert.Equal(t, "tracking-123", response["id"])
-		assert.Equal(t, "cargo-123", response["cargo_id"])
+		assert.Equal(t, float64(123), response["cargo_id"])
 		assert.Equal(t, "Port A", response["location"])
 	})
 
 	t.Run("tracking not found", func(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 
-		mockService.EXPECT().GetByID("tracking-999").Return(nil, tracking.ErrTrackingNotFound)
+		mockService.EXPECT().GetByID(mock.Anything,"tracking-999").Return(nil, tracking.ErrTrackingNotFound)
 
 		req := httptest.NewRequest(http.MethodGet, "/tracking/tracking-999", nil)
 		req = mux.SetURLVars(req, map[string]string{"id": "tracking-999"})
@@ -304,7 +305,7 @@ func TestGetTracking(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		serviceErr := errors.New("database connection failed")
 
-		mockService.EXPECT().GetByID("tracking-123").Return(nil, serviceErr)
+		mockService.EXPECT().GetByID(mock.Anything,"tracking-123").Return(nil, serviceErr)
 
 		req := httptest.NewRequest(http.MethodGet, "/tracking/tracking-123", nil)
 		req = mux.SetURLVars(req, map[string]string{"id": "tracking-123"})
@@ -327,14 +328,14 @@ func TestGetTrackingByCargoID(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		now := time.Now().UTC()
 		expectedTrackings := []tracking.Tracking{
-			{ID: "tracking-1", CargoID: "cargo-123", Location: "Port A", Status: tracking.StatusInTransit, Timestamp: now},
-			{ID: "tracking-2", CargoID: "cargo-123", Location: "Port B", Status: tracking.StatusDelivered, Timestamp: now},
+			{ID: "tracking-1", CargoID: 123, Location: "Port A", Status: tracking.StatusInTransit, Timestamp: now},
+			{ID: "tracking-2", CargoID: 123, Location: "Port B", Status: tracking.StatusDelivered, Timestamp: now},
 		}
 
-		mockService.EXPECT().GetByCargoID("cargo-123").Return(expectedTrackings, nil)
+		mockService.EXPECT().GetByCargoID(mock.Anything, 123).Return(expectedTrackings, nil)
 
-		req := httptest.NewRequest(http.MethodGet, "/tracking/cargo/cargo-123", nil)
-		req = mux.SetURLVars(req, map[string]string{"cargoID": "cargo-123"})
+		req := httptest.NewRequest(http.MethodGet, "/tracking/cargo/123", nil)
+		req = mux.SetURLVars(req, map[string]string{"cargoID": "123"})
 		w := httptest.NewRecorder()
 
 		tracking.GetTrackingByCargoID(mockService, w, req)
@@ -346,7 +347,7 @@ func TestGetTrackingByCargoID(t *testing.T) {
 		err := json.NewDecoder(w.Body).Decode(&actualTrackings)
 		assert.NoError(t, err)
 		assert.Len(t, actualTrackings, 2)
-		assert.Equal(t, "cargo-123", actualTrackings[0]["cargo_id"])
+		assert.Equal(t, float64(123), actualTrackings[0]["cargo_id"])
 		assert.Equal(t, "Port A", actualTrackings[0]["location"])
 	})
 
@@ -354,10 +355,10 @@ func TestGetTrackingByCargoID(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		serviceErr := errors.New("database connection failed")
 
-		mockService.EXPECT().GetByCargoID("cargo-123").Return(nil, serviceErr)
+		mockService.EXPECT().GetByCargoID(mock.Anything, 123).Return(nil, serviceErr)
 
-		req := httptest.NewRequest(http.MethodGet, "/tracking/cargo/cargo-123", nil)
-		req = mux.SetURLVars(req, map[string]string{"cargoID": "cargo-123"})
+		req := httptest.NewRequest(http.MethodGet, "/tracking/cargo/123", nil)
+		req = mux.SetURLVars(req, map[string]string{"cargoID": "123"})
 		w := httptest.NewRecorder()
 
 		tracking.GetTrackingByCargoID(mockService, w, req)

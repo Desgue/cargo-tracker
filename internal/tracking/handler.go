@@ -1,9 +1,11 @@
 package tracking
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/defermenot/cargo-tracker/internal/response"
@@ -12,14 +14,14 @@ import (
 )
 
 type IService interface {
-	Create(tracking Tracking) (*Tracking, error)
-	GetAll() ([]Tracking, error)
-	GetByID(id string) (*Tracking, error)
-	GetByCargoID(cargoID string) ([]Tracking, error)
+	Create(ctx context.Context, tracking Tracking) (*Tracking, error)
+	GetAll(ctx context.Context) ([]Tracking, error)
+	GetByID(ctx context.Context, id string) (*Tracking, error)
+	GetByCargoID(ctx context.Context, cargoID int) ([]Tracking, error)
 }
 
 type CreateTrackingRequest struct {
-	CargoID   string    `json:"cargo_id"`
+	CargoID   int       `json:"cargo_id"`
 	Location  string    `json:"location"`
 	Status    Status    `json:"status"`
 	Timestamp time.Time `json:"timestamp"`
@@ -29,7 +31,7 @@ type CreateTrackingRequest struct {
 
 type trackingResponse struct {
 	ID        string    `json:"id"`
-	CargoID   string    `json:"cargo_id"`
+	CargoID   int       `json:"cargo_id"`
 	Location  string    `json:"location"`
 	Status    Status    `json:"status"`
 	Timestamp time.Time `json:"timestamp"`
@@ -62,7 +64,7 @@ func CreateTracking(service IService, w http.ResponseWriter, r *http.Request) {
 		Timestamp: req.Timestamp,
 	}
 
-	created, err := service.Create(tracking)
+	created, err := service.Create(r.Context(), tracking)
 	if err != nil {
 		if errors.Is(err, ErrMissingCargoID) || errors.Is(err, ErrMissingLocation) ||
 			errors.Is(err, ErrInvalidStatus) {
@@ -78,7 +80,7 @@ func CreateTracking(service IService, w http.ResponseWriter, r *http.Request) {
 }
 
 func ListTracking(service IService, w http.ResponseWriter, r *http.Request) {
-	trackings, err := service.GetAll()
+	trackings, err := service.GetAll(r.Context())
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to list tracking entries")
 		response.InternalError(w, http.StatusText(http.StatusInternalServerError))
@@ -97,7 +99,7 @@ func GetTracking(service IService, w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id := vars["id"]
 
-	tracking, err := service.GetByID(id)
+	tracking, err := service.GetByID(r.Context(), id)
 	if err != nil {
 		if errors.Is(err, ErrTrackingNotFound) {
 			response.NotFound(w, err.Error())
@@ -113,9 +115,15 @@ func GetTracking(service IService, w http.ResponseWriter, r *http.Request) {
 
 func GetTrackingByCargoID(service IService, w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
-	cargoID := vars["cargoID"]
+	cargoIDStr := vars["cargoID"]
 
-	trackings, err := service.GetByCargoID(cargoID)
+	cargoID, err := strconv.Atoi(cargoIDStr)
+	if err != nil {
+		response.BadRequest(w, "invalid cargo id")
+		return
+	}
+
+	trackings, err := service.GetByCargoID(r.Context(), cargoID)
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to get tracking entries by cargo ID")
 		response.InternalError(w, http.StatusText(http.StatusInternalServerError))

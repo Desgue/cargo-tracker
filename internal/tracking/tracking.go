@@ -4,7 +4,7 @@ import "time"
 
 type Tracking struct {
 	ID        string    `json:"id"`
-	CargoID   string    `json:"cargo_id"`
+	CargoID   int       `json:"cargo_id"`
 	Location  string    `json:"location"`
 	Status    Status    `json:"status"`
 	Timestamp time.Time `json:"timestamp"`
