@@ -1,4 +1,4 @@
-.PHONY: clean mock test-unit up down logs-api logs-db
+.PHONY: clean mock test-unit up down logs-api logs-db migrate-up migrate-down
 
 BINARY_NAME=cargo-tracker
 BUILD_DIR=bin
@@ -23,3 +23,9 @@ logs-api:
 
 logs-db:
 	@docker compose logs postgres
+
+migrate-up:
+	@go run cmd/migrate/main.go -direction up
+
+migrate-down:
+	@go run cmd/migrate/main.go -direction down -steps 1
