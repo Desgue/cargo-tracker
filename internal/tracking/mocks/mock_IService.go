@@ -7,6 +7,7 @@ package mocks
 import (
 	"context"
 
+	"github.com/defermenot/cargo-tracker/internal/pagination"
 	"github.com/defermenot/cargo-tracker/internal/tracking"
 	mock "github.com/stretchr/testify/mock"
 )
@@ -168,6 +169,74 @@ func (_c *MockIService_GetAll_Call) RunAndReturn(run func(ctx context.Context) (
 	return _c
 }
 
+// GetAllPaginated provides a mock function for the type MockIService
+func (_mock *MockIService) GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[tracking.Tracking], error) {
+	ret := _mock.Called(ctx, params)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetAllPaginated")
+	}
+
+	var r0 *pagination.Result[tracking.Tracking]
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, pagination.Params) (*pagination.Result[tracking.Tracking], error)); ok {
+		return returnFunc(ctx, params)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, pagination.Params) *pagination.Result[tracking.Tracking]); ok {
+		r0 = returnFunc(ctx, params)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*pagination.Result[tracking.Tracking])
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, pagination.Params) error); ok {
+		r1 = returnFunc(ctx, params)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockIService_GetAllPaginated_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAllPaginated'
+type MockIService_GetAllPaginated_Call struct {
+	*mock.Call
+}
+
+// GetAllPaginated is a helper method to define mock.On call
+//   - ctx context.Context
+//   - params pagination.Params
+func (_e *MockIService_Expecter) GetAllPaginated(ctx interface{}, params interface{}) *MockIService_GetAllPaginated_Call {
+	return &MockIService_GetAllPaginated_Call{Call: _e.mock.On("GetAllPaginated", ctx, params)}
+}
+
+func (_c *MockIService_GetAllPaginated_Call) Run(run func(ctx context.Context, params pagination.Params)) *MockIService_GetAllPaginated_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 pagination.Params
+		if args[1] != nil {
+			arg1 = args[1].(pagination.Params)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockIService_GetAllPaginated_Call) Return(result *pagination.Result[tracking.Tracking], err error) *MockIService_GetAllPaginated_Call {
+	_c.Call.Return(result, err)
+	return _c
+}
+
+func (_c *MockIService_GetAllPaginated_Call) RunAndReturn(run func(ctx context.Context, params pagination.Params) (*pagination.Result[tracking.Tracking], error)) *MockIService_GetAllPaginated_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetByCargoID provides a mock function for the type MockIService
 func (_mock *MockIService) GetByCargoID(ctx context.Context, cargoID int) ([]tracking.Tracking, error) {
 	ret := _mock.Called(ctx, cargoID)
@@ -232,6 +301,80 @@ func (_c *MockIService_GetByCargoID_Call) Return(trackings []tracking.Tracking, 
 }
 
 func (_c *MockIService_GetByCargoID_Call) RunAndReturn(run func(ctx context.Context, cargoID int) ([]tracking.Tracking, error)) *MockIService_GetByCargoID_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetByCargoIDPaginated provides a mock function for the type MockIService
+func (_mock *MockIService) GetByCargoIDPaginated(ctx context.Context, cargoID int, params pagination.Params) (*pagination.Result[tracking.Tracking], error) {
+	ret := _mock.Called(ctx, cargoID, params)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetByCargoIDPaginated")
+	}
+
+	var r0 *pagination.Result[tracking.Tracking]
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int, pagination.Params) (*pagination.Result[tracking.Tracking], error)); ok {
+		return returnFunc(ctx, cargoID, params)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int, pagination.Params) *pagination.Result[tracking.Tracking]); ok {
+		r0 = returnFunc(ctx, cargoID, params)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*pagination.Result[tracking.Tracking])
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int, pagination.Params) error); ok {
+		r1 = returnFunc(ctx, cargoID, params)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockIService_GetByCargoIDPaginated_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetByCargoIDPaginated'
+type MockIService_GetByCargoIDPaginated_Call struct {
+	*mock.Call
+}
+
+// GetByCargoIDPaginated is a helper method to define mock.On call
+//   - ctx context.Context
+//   - cargoID int
+//   - params pagination.Params
+func (_e *MockIService_Expecter) GetByCargoIDPaginated(ctx interface{}, cargoID interface{}, params interface{}) *MockIService_GetByCargoIDPaginated_Call {
+	return &MockIService_GetByCargoIDPaginated_Call{Call: _e.mock.On("GetByCargoIDPaginated", ctx, cargoID, params)}
+}
+
+func (_c *MockIService_GetByCargoIDPaginated_Call) Run(run func(ctx context.Context, cargoID int, params pagination.Params)) *MockIService_GetByCargoIDPaginated_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
+		}
+		var arg2 pagination.Params
+		if args[2] != nil {
+			arg2 = args[2].(pagination.Params)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockIService_GetByCargoIDPaginated_Call) Return(result *pagination.Result[tracking.Tracking], err error) *MockIService_GetByCargoIDPaginated_Call {
+	_c.Call.Return(result, err)
+	return _c
+}
+
+func (_c *MockIService_GetByCargoIDPaginated_Call) RunAndReturn(run func(ctx context.Context, cargoID int, params pagination.Params) (*pagination.Result[tracking.Tracking], error)) *MockIService_GetByCargoIDPaginated_Call {
 	_c.Call.Return(run)
 	return _c
 }

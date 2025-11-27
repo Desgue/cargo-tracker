@@ -8,6 +8,7 @@ import (
 	"context"
 
 	"github.com/defermenot/cargo-tracker/internal/cargo"
+	"github.com/defermenot/cargo-tracker/internal/pagination"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -164,6 +165,74 @@ func (_c *MockStorage_GetAll_Call) Return(cargos []cargo.Cargo, err error) *Mock
 }
 
 func (_c *MockStorage_GetAll_Call) RunAndReturn(run func(ctx context.Context) ([]cargo.Cargo, error)) *MockStorage_GetAll_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetAllPaginated provides a mock function for the type MockStorage
+func (_mock *MockStorage) GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[cargo.Cargo], error) {
+	ret := _mock.Called(ctx, params)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetAllPaginated")
+	}
+
+	var r0 *pagination.Result[cargo.Cargo]
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, pagination.Params) (*pagination.Result[cargo.Cargo], error)); ok {
+		return returnFunc(ctx, params)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, pagination.Params) *pagination.Result[cargo.Cargo]); ok {
+		r0 = returnFunc(ctx, params)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*pagination.Result[cargo.Cargo])
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, pagination.Params) error); ok {
+		r1 = returnFunc(ctx, params)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockStorage_GetAllPaginated_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAllPaginated'
+type MockStorage_GetAllPaginated_Call struct {
+	*mock.Call
+}
+
+// GetAllPaginated is a helper method to define mock.On call
+//   - ctx context.Context
+//   - params pagination.Params
+func (_e *MockStorage_Expecter) GetAllPaginated(ctx interface{}, params interface{}) *MockStorage_GetAllPaginated_Call {
+	return &MockStorage_GetAllPaginated_Call{Call: _e.mock.On("GetAllPaginated", ctx, params)}
+}
+
+func (_c *MockStorage_GetAllPaginated_Call) Run(run func(ctx context.Context, params pagination.Params)) *MockStorage_GetAllPaginated_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 pagination.Params
+		if args[1] != nil {
+			arg1 = args[1].(pagination.Params)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStorage_GetAllPaginated_Call) Return(result *pagination.Result[cargo.Cargo], err error) *MockStorage_GetAllPaginated_Call {
+	_c.Call.Return(result, err)
+	return _c
+}
+
+func (_c *MockStorage_GetAllPaginated_Call) RunAndReturn(run func(ctx context.Context, params pagination.Params) (*pagination.Result[cargo.Cargo], error)) *MockStorage_GetAllPaginated_Call {
 	_c.Call.Return(run)
 	return _c
 }

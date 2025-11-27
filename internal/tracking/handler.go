@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/defermenot/cargo-tracker/internal/pagination"
 	"github.com/defermenot/cargo-tracker/internal/response"
 	"github.com/gorilla/mux"
 	"github.com/rs/zerolog/log"
@@ -16,8 +17,10 @@ import (
 type IService interface {
 	Create(ctx context.Context, tracking Tracking) (*Tracking, error)
 	GetAll(ctx context.Context) ([]Tracking, error)
+	GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[Tracking], error)
 	GetByID(ctx context.Context, id string) (*Tracking, error)
 	GetByCargoID(ctx context.Context, cargoID int) ([]Tracking, error)
+	GetByCargoIDPaginated(ctx context.Context, cargoID int, params pagination.Params) (*pagination.Result[Tracking], error)
 }
 
 type CreateTrackingRequest struct {
@@ -80,6 +83,27 @@ func CreateTracking(service IService, w http.ResponseWriter, r *http.Request) {
 }
 
 func ListTracking(service IService, w http.ResponseWriter, r *http.Request) {
+	if pagination.HasPaginationParams(r) {
+		params := pagination.ParseParams(r)
+		result, err := service.GetAllPaginated(r.Context(), params)
+		if err != nil {
+			log.Error().Err(err).Msg("Failed to list paginated tracking entries")
+			response.InternalError(w, http.StatusText(http.StatusInternalServerError))
+			return
+		}
+
+		trackingResponses := make([]trackingResponse, 0, len(result.Data))
+		for _, tracking := range result.Data {
+			trackingResponses = append(trackingResponses, TrackingResponse(tracking))
+		}
+
+		response.JSON(w, http.StatusOK, pagination.Result[trackingResponse]{
+			Data:       trackingResponses,
+			Pagination: result.Pagination,
+		})
+		return
+	}
+
 	trackings, err := service.GetAll(r.Context())
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to list tracking entries")
@@ -120,6 +144,27 @@ func GetTrackingByCargoID(service IService, w http.ResponseWriter, r *http.Reque
 	cargoID, err := strconv.Atoi(cargoIDStr)
 	if err != nil {
 		response.BadRequest(w, "invalid cargo id")
+		return
+	}
+
+	if pagination.HasPaginationParams(r) {
+		params := pagination.ParseParams(r)
+		result, err := service.GetByCargoIDPaginated(r.Context(), cargoID, params)
+		if err != nil {
+			log.Error().Err(err).Msg("Failed to get paginated tracking entries by cargo ID")
+			response.InternalError(w, http.StatusText(http.StatusInternalServerError))
+			return
+		}
+
+		trackingResponses := make([]trackingResponse, 0, len(result.Data))
+		for _, tracking := range result.Data {
+			trackingResponses = append(trackingResponses, TrackingResponse(tracking))
+		}
+
+		response.JSON(w, http.StatusOK, pagination.Result[trackingResponse]{
+			Data:       trackingResponses,
+			Pagination: result.Pagination,
+		})
 		return
 	}
 

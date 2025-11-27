@@ -6,6 +6,7 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/defermenot/cargo-tracker/internal/pagination"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 	"github.com/rs/zerolog/log"
@@ -13,6 +14,7 @@ import (
 
 type Storage interface {
 	GetAll(ctx context.Context) ([]Cargo, error)
+	GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[Cargo], error)
 	GetByID(ctx context.Context, id int) (*Cargo, error)
 	Create(ctx context.Context, cargo Cargo) (*Cargo, error)
 	UpdateStatus(ctx context.Context, id int, status Status) (*Cargo, error)
@@ -90,6 +92,36 @@ func (s *PostgresStorage) Create(ctx context.Context, cargo Cargo) (*Cargo, erro
 	}
 	cargo.ID = id
 	return &cargo, nil
+}
+
+func (s *PostgresStorage) GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[Cargo], error) {
+	query := "SELECT id, vessel_id, description, origin, destination, status FROM cargos ORDER BY id LIMIT $1 OFFSET $2"
+
+	var models []Model
+	err := s.db.SelectContext(ctx, &models, query, params.Limit+1, params.Offset)
+	if err != nil {
+		log.Error().Ctx(ctx).Err(err).Msg("Failed to retrieve paginated cargos from database")
+		return nil, err
+	}
+
+	hasNext := len(models) > params.Limit
+	if hasNext {
+		models = models[:params.Limit]
+	}
+
+	cargos := make([]Cargo, 0, len(models))
+	for i := range models {
+		cargos = append(cargos, models[i].ToCargo())
+	}
+
+	return &pagination.Result[Cargo]{
+		Data: cargos,
+		Pagination: pagination.Response{
+			Limit:   params.Limit,
+			Offset:  params.Offset,
+			HasNext: hasNext,
+		},
+	}, nil
 }
 
 func (s *PostgresStorage) UpdateStatus(ctx context.Context, id int, status Status) (*Cargo, error) {

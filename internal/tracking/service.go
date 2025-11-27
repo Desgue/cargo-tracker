@@ -1,6 +1,10 @@
 package tracking
 
-import "context"
+import (
+	"context"
+
+	"github.com/defermenot/cargo-tracker/internal/pagination"
+)
 
 type Service struct {
 	storage Storage
@@ -32,10 +36,18 @@ func (s *Service) GetByID(ctx context.Context, id string) (*Tracking, error) {
 	return tracking, nil
 }
 
+func (s *Service) GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[Tracking], error) {
+	return s.storage.GetAllPaginated(ctx, params)
+}
+
 func (s *Service) GetByCargoID(ctx context.Context, cargoID int) ([]Tracking, error) {
 	trackings, err := s.storage.GetByCargoID(ctx, cargoID)
 	if err != nil {
 		return nil, err
 	}
 	return trackings, nil
+}
+
+func (s *Service) GetByCargoIDPaginated(ctx context.Context, cargoID int, params pagination.Params) (*pagination.Result[Tracking], error) {
+	return s.storage.GetByCargoIDPaginated(ctx, cargoID, params)
 }

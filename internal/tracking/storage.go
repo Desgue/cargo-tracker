@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/defermenot/cargo-tracker/internal/pagination"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 	"github.com/rs/zerolog/log"
@@ -15,8 +16,10 @@ import (
 type Storage interface {
 	Create(ctx context.Context, tracking Tracking) (*Tracking, error)
 	GetAll(ctx context.Context) ([]Tracking, error)
+	GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[Tracking], error)
 	GetByID(ctx context.Context, id string) (*Tracking, error)
 	GetByCargoID(ctx context.Context, cargoID int) ([]Tracking, error)
+	GetByCargoIDPaginated(ctx context.Context, cargoID int, params pagination.Params) (*pagination.Result[Tracking], error)
 }
 
 type Model struct {
@@ -101,6 +104,36 @@ func (s *PostgresStorage) GetByID(ctx context.Context, id string) (*Tracking, er
 	return &tracking, nil
 }
 
+func (s *PostgresStorage) GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[Tracking], error) {
+	query := "SELECT id, cargo_id, location, status, timestamp FROM trackings ORDER BY timestamp DESC LIMIT $1 OFFSET $2"
+
+	var models []Model
+	err := s.db.SelectContext(ctx, &models, query, params.Limit+1, params.Offset)
+	if err != nil {
+		log.Error().Ctx(ctx).Err(err).Msg("Failed to retrieve paginated trackings from database")
+		return nil, err
+	}
+
+	hasNext := len(models) > params.Limit
+	if hasNext {
+		models = models[:params.Limit]
+	}
+
+	trackings := make([]Tracking, 0, len(models))
+	for i := range models {
+		trackings = append(trackings, models[i].ToTracking())
+	}
+
+	return &pagination.Result[Tracking]{
+		Data: trackings,
+		Pagination: pagination.Response{
+			Limit:   params.Limit,
+			Offset:  params.Offset,
+			HasNext: hasNext,
+		},
+	}, nil
+}
+
 func (s *PostgresStorage) GetByCargoID(ctx context.Context, cargoID int) ([]Tracking, error) {
 	query := "SELECT id, cargo_id, location, status, timestamp FROM trackings WHERE cargo_id=$1 ORDER BY timestamp DESC"
 	var models []Model
@@ -114,4 +147,34 @@ func (s *PostgresStorage) GetByCargoID(ctx context.Context, cargoID int) ([]Trac
 		trackings = append(trackings, models[m].ToTracking())
 	}
 	return trackings, nil
+}
+
+func (s *PostgresStorage) GetByCargoIDPaginated(ctx context.Context, cargoID int, params pagination.Params) (*pagination.Result[Tracking], error) {
+	query := "SELECT id, cargo_id, location, status, timestamp FROM trackings WHERE cargo_id=$1 ORDER BY timestamp DESC LIMIT $2 OFFSET $3"
+
+	var models []Model
+	err := s.db.SelectContext(ctx, &models, query, cargoID, params.Limit+1, params.Offset)
+	if err != nil {
+		log.Error().Ctx(ctx).Err(err).Int("cargo_id", cargoID).Msg("Failed to retrieve paginated trackings by cargo ID")
+		return nil, err
+	}
+
+	hasNext := len(models) > params.Limit
+	if hasNext {
+		models = models[:params.Limit]
+	}
+
+	trackings := make([]Tracking, 0, len(models))
+	for i := range models {
+		trackings = append(trackings, models[i].ToTracking())
+	}
+
+	return &pagination.Result[Tracking]{
+		Data: trackings,
+		Pagination: pagination.Response{
+			Limit:   params.Limit,
+			Offset:  params.Offset,
+			HasNext: hasNext,
+		},
+	}, nil
 }

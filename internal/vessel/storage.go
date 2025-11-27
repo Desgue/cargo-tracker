@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
+	"github.com/defermenot/cargo-tracker/internal/pagination"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 	"github.com/rs/zerolog/log"
@@ -62,6 +63,36 @@ func (s *PostgresStorage) GetByID(ctx context.Context, id string) (*Vessel, erro
 	}
 	vessel := model.ToVessel()
 	return &vessel, nil
+}
+
+func (s *PostgresStorage) GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[Vessel], error) {
+	query := "SELECT id, name, capacity, current_location FROM vessels ORDER BY id LIMIT $1 OFFSET $2"
+
+	var models []Model
+	err := s.db.SelectContext(ctx, &models, query, params.Limit+1, params.Offset)
+	if err != nil {
+		log.Error().Ctx(ctx).Err(err).Msg("Failed to retrieve paginated vessels from database")
+		return nil, err
+	}
+
+	hasNext := len(models) > params.Limit
+	if hasNext {
+		models = models[:params.Limit]
+	}
+
+	vessels := make([]Vessel, 0, len(models))
+	for i := range models {
+		vessels = append(vessels, models[i].ToVessel())
+	}
+
+	return &pagination.Result[Vessel]{
+		Data: vessels,
+		Pagination: pagination.Response{
+			Limit:   params.Limit,
+			Offset:  params.Offset,
+			HasNext: hasNext,
+		},
+	}, nil
 }
 
 func (s *PostgresStorage) Create(ctx context.Context, vessel Vessel) (*Vessel, error) {

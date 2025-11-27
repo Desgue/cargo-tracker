@@ -23,9 +23,14 @@ GET /health
 
 ```http
 GET /vessels
+GET /vessels?limit=20&offset=0
 ```
 
-**Response 200 OK**
+**Query Parameters** (optional)
+- `limit` (integer) - Number of results per page (default: 20, max: 100)
+- `offset` (integer) - Number of results to skip (default: 0)
+
+**Response 200 OK** (without pagination)
 ```json
 [
   {
@@ -41,6 +46,25 @@ GET /vessels
     "current_location": "Port of Singapore"
   }
 ]
+```
+
+**Response 200 OK** (with pagination)
+```json
+{
+  "data": [
+    {
+      "id": "vessel-1",
+      "name": "Atlantic Star",
+      "capacity": 50000,
+      "current_location": "Port of Rotterdam"
+    }
+  ],
+  "pagination": {
+    "limit": 20,
+    "offset": 0,
+    "has_next": true
+  }
+}
 ```
 
 ### Get Vessel by ID
@@ -118,9 +142,14 @@ Possible validation errors:
 
 ```http
 GET /cargos
+GET /cargos?limit=20&offset=0
 ```
 
-**Response 200 OK**
+**Query Parameters** (optional)
+- `limit` (integer) - Number of results per page (default: 20, max: 100)
+- `offset` (integer) - Number of results to skip (default: 0)
+
+**Response 200 OK** (without pagination)
 ```json
 [
   {
@@ -132,6 +161,27 @@ GET /cargos
     "vessel_id": "vessel-1"
   }
 ]
+```
+
+**Response 200 OK** (with pagination)
+```json
+{
+  "data": [
+    {
+      "id": "cargo-123",
+      "description": "Electronics shipment",
+      "origin": "Shanghai",
+      "destination": "Los Angeles",
+      "status": "In Transit",
+      "vessel_id": "vessel-1"
+    }
+  ],
+  "pagination": {
+    "limit": 20,
+    "offset": 0,
+    "has_next": false
+  }
+}
 ```
 
 ### Create Cargo
@@ -257,9 +307,14 @@ Content-Type: application/json
 
 ```http
 GET /tracking
+GET /tracking?limit=20&offset=0
 ```
 
-**Response 200 OK**
+**Query Parameters** (optional)
+- `limit` (integer) - Number of results per page (default: 20, max: 100)
+- `offset` (integer) - Number of results to skip (default: 0)
+
+**Response 200 OK** (without pagination)
 ```json
 [
   {
@@ -277,6 +332,26 @@ GET /tracking
     "timestamp": "2025-11-05T10:00:00Z"
   }
 ]
+```
+
+**Response 200 OK** (with pagination)
+```json
+{
+  "data": [
+    {
+      "id": "tracking-uuid-1",
+      "cargo_id": 1,
+      "location": "Port of Rotterdam",
+      "status": "pending",
+      "timestamp": "2025-11-04T10:00:00Z"
+    }
+  ],
+  "pagination": {
+    "limit": 20,
+    "offset": 0,
+    "has_next": true
+  }
+}
 ```
 
 ### Create Tracking Entry
@@ -352,12 +427,17 @@ GET /tracking/{id}
 
 ```http
 GET /tracking/cargo/{cargoID}
+GET /tracking/cargo/{cargoID}?limit=20&offset=0
 ```
 
 **Path Parameters**
 - `cargoID` (integer, required) - Cargo ID
 
-**Response 200 OK**
+**Query Parameters** (optional)
+- `limit` (integer) - Number of results per page (default: 20, max: 100)
+- `offset` (integer) - Number of results to skip (default: 0)
+
+**Response 200 OK** (without pagination)
 ```json
 [
   {
@@ -375,6 +455,26 @@ GET /tracking/cargo/{cargoID}
     "timestamp": "2025-11-05T10:00:00Z"
   }
 ]
+```
+
+**Response 200 OK** (with pagination)
+```json
+{
+  "data": [
+    {
+      "id": "tracking-uuid-1",
+      "cargo_id": 1,
+      "location": "Port of Rotterdam",
+      "status": "pending",
+      "timestamp": "2025-11-04T10:00:00Z"
+    }
+  ],
+  "pagination": {
+    "limit": 20,
+    "offset": 0,
+    "has_next": true
+  }
+}
 ```
 
 ## Error Responses
