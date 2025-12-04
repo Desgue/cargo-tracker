@@ -51,6 +51,25 @@ services:
     networks:
       - cargo-network
 
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.migrate
+    container_name: cargo-tracker-migrate
+    environment:
+      DATABASE_URL: postgres://cargo_user:cargo_pass@postgres:5432/cargo_tracker?sslmode=disable
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: cargo_user
+      DB_PASSWORD: cargo_pass
+      DB_NAME: cargo_tracker
+      DB_SSLMODE: disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cargo-network
+
   app:
     build:
       context: .
@@ -74,6 +93,8 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     networks:
       - cargo-network
 

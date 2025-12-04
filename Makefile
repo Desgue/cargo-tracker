@@ -1,4 +1,4 @@
-.PHONY: clean mock test up down logs-api logs-db migrate-up migrate-down
+.PHONY: clean mock test up down logs-api logs-db logs-migrate migrate-up migrate-down seed
 
 BINARY_NAME=cargo-tracker
 BUILD_DIR=bin
@@ -26,8 +26,14 @@ logs-api:
 logs-db:
 	@docker compose logs postgres
 
+logs-migrate:
+	@docker compose logs migrate
+
 migrate-up:
 	@go run cmd/migrate/main.go -direction up
 
 migrate-down:
 	@go run cmd/migrate/main.go -direction down -steps 1
+
+seed:
+	@PGPASSWORD=cargo_pass psql -h localhost -U cargo_user -d cargo_tracker -f migrations/seed.sql
