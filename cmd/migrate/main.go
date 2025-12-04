@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
@@ -84,15 +85,19 @@ func main() {
 	}
 
 	version, dirty, err := m.Version()
-	if err != nil && err != migrate.ErrNilVersion {
-		log.Printf("Warning: Failed to get migration version: %v", err)
-	} else if err == migrate.ErrNilVersion {
-		fmt.Println("Database is at initial state (no migrations applied)")
-	} else {
-		status := "clean"
-		if dirty {
-			status = "dirty"
+	if err != nil {
+		if errors.Is(err, migrate.ErrNilVersion) {
+			fmt.Println("Database is at initial state (no migrations applied)")
+			return
 		}
-		fmt.Printf("Current migration version: %d (status: %s)\n", version, status)
+		log.Printf("Warning: Failed to get migration version: %v", err)
+		return
 	}
+
+	status := "clean"
+	if dirty {
+		status = "dirty"
+	}
+	fmt.Printf("Current migration version: %d (status: %s)\n", version, status)
+
 }
