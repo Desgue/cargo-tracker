@@ -3,16 +3,20 @@ package cargo
 import (
 	"context"
 
+	"github.com/defermenot/cargo-tracker/internal/event"
 	"github.com/defermenot/cargo-tracker/internal/pagination"
+	"github.com/rs/zerolog/log"
 )
 
 type Service struct {
-	storage Storage
+	storage        Storage
+	eventPublisher event.Publisher
 }
 
-func NewService(storage Storage) *Service {
+func NewService(storage Storage, eventPublisher event.Publisher) *Service {
 	return &Service{
-		storage: storage,
+		storage:        storage,
+		eventPublisher: eventPublisher,
 	}
 }
 
@@ -33,5 +37,23 @@ func (s *Service) Create(ctx context.Context, cargo Cargo) (*Cargo, error) {
 }
 
 func (s *Service) UpdateStatus(ctx context.Context, id int, status Status) (*Cargo, error) {
-	return s.storage.UpdateStatus(ctx, id, status)
+	oldCargo, err := s.storage.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	updatedCargo, err := s.storage.UpdateStatus(ctx, id, status)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := s.eventPublisher.PublishCargoStatusChanged(ctx, id, string(oldCargo.Status), string(status)); err != nil {
+		log.Error().Ctx(ctx).Err(err).
+			Int("cargo_id", id).
+			Str("old_status", string(oldCargo.Status)).
+			Str("new_status", string(status)).
+			Msg("Failed to publish cargo status changed event")
+	}
+
+	return updatedCargo, nil
 }
