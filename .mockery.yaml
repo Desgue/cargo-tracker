@@ -17,3 +17,9 @@ packages:
       dir: "{{.InterfaceDir}}/mocks"
       filename: "mock_{{.InterfaceName}}.go"
       pkgname: mocks
+  github.com/defermenot/cargo-tracker/internal/event:
+    config:
+      all: true
+      dir: "{{.InterfaceDir}}/mocks"
+      filename: "mock_{{.InterfaceName}}.go"
+      pkgname: mocks
