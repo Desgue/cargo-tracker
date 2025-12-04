@@ -29,8 +29,8 @@ func New(
 ) *Server {
 
 	router := mux.NewRouter()
-	router.Use(Recovery())
-	router.Use(Logging())
+	router.Use(Recovery)
+	router.Use(Logging)
 
 	srv := &http.Server{
 		Addr:         fmt.Sprintf(":%s", port),
