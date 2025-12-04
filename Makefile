@@ -1,15 +1,17 @@
-.PHONY: clean mock test-unit up down logs-api logs-db migrate-up migrate-down
+.PHONY: clean mock test up down logs-api logs-db migrate-up migrate-down
 
 BINARY_NAME=cargo-tracker
 BUILD_DIR=bin
 
 clean:
 	@rm -rf $(BUILD_DIR)
+	@docker compose down -v --remove-orphans
+	@docker system prune -f
 
 mock:
 	@mockery
 
-test-unit:
+test:
 	@go test -race -cover ./...
 
 up:

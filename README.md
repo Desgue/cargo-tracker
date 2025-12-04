@@ -57,9 +57,9 @@ The API will be available at `http://localhost:8080`
 | `make logs-db` | View database logs |
 | `make migrate-up` | Run database migrations |
 | `make migrate-down` | Rollback last migration |
-| `make test-unit` | Run all tests with race detection |
+| `make test` | Run all tests with race detection |
 | `make mock` | Generate test mocks |
-| `make clean` | Clean build artifacts |
+| `make clean` | Clean build artifacts and Docker resources |
 
 ## Running the Project
 
