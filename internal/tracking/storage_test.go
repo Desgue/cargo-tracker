@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/defermenot/cargo-tracker/internal/pagination"
 	"github.com/jmoiron/sqlx"
 	_ "github.com/lib/pq"
 	"github.com/stretchr/testify/assert"
@@ -54,23 +55,23 @@ func TestPostgresStorage_GetAll(t *testing.T) {
 
 	storage := NewPostgresStorage(db)
 
-	trackings, err := storage.GetAll(context.Background())
+	result, err := storage.GetAll(context.Background(), pagination.Params{Limit: 20, Offset: 0})
 	require.NoError(t, err)
-	assert.Len(t, trackings, 3)
+	assert.Len(t, result.Data, 3)
 
 	// Ordered by timestamp DESC, so most recent first
-	assert.Equal(t, "cccccccc-cccc-cccc-cccc-cccccccccccc", trackings[0].ID)
-	assert.Equal(t, 2, trackings[0].CargoID)
-	assert.Equal(t, "Port B", trackings[0].Location)
-	assert.Equal(t, StatusDelivered, trackings[0].Status)
+	assert.Equal(t, "cccccccc-cccc-cccc-cccc-cccccccccccc", result.Data[0].ID)
+	assert.Equal(t, 2, result.Data[0].CargoID)
+	assert.Equal(t, "Port B", result.Data[0].Location)
+	assert.Equal(t, StatusDelivered, result.Data[0].Status)
 
-	assert.Equal(t, "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", trackings[1].ID)
-	assert.Equal(t, 1, trackings[1].CargoID)
-	assert.Equal(t, StatusInTransit, trackings[1].Status)
+	assert.Equal(t, "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", result.Data[1].ID)
+	assert.Equal(t, 1, result.Data[1].CargoID)
+	assert.Equal(t, StatusInTransit, result.Data[1].Status)
 
-	assert.Equal(t, "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", trackings[2].ID)
-	assert.Equal(t, 1, trackings[2].CargoID)
-	assert.Equal(t, StatusPending, trackings[2].Status)
+	assert.Equal(t, "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", result.Data[2].ID)
+	assert.Equal(t, 1, result.Data[2].CargoID)
+	assert.Equal(t, StatusPending, result.Data[2].Status)
 }
 
 func TestPostgresStorage_GetByID(t *testing.T) {
@@ -106,16 +107,16 @@ func TestPostgresStorage_GetByCargoID(t *testing.T) {
 
 	storage := NewPostgresStorage(db)
 
-	trackings, err := storage.GetByCargoID(context.Background(), 1)
+	result, err := storage.GetByCargoID(context.Background(), 1, pagination.Params{Limit: 20, Offset: 0})
 	require.NoError(t, err)
-	assert.Len(t, trackings, 2)
+	assert.Len(t, result.Data, 2)
 
 	// Ordered by timestamp DESC
-	assert.Equal(t, "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", trackings[0].ID)
-	assert.Equal(t, StatusInTransit, trackings[0].Status)
+	assert.Equal(t, "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", result.Data[0].ID)
+	assert.Equal(t, StatusInTransit, result.Data[0].Status)
 
-	assert.Equal(t, "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", trackings[1].ID)
-	assert.Equal(t, StatusPending, trackings[1].Status)
+	assert.Equal(t, "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", result.Data[1].ID)
+	assert.Equal(t, StatusPending, result.Data[1].Status)
 }
 
 func TestPostgresStorage_GetByCargoID_NoResults(t *testing.T) {
@@ -124,9 +125,9 @@ func TestPostgresStorage_GetByCargoID_NoResults(t *testing.T) {
 
 	storage := NewPostgresStorage(db)
 
-	trackings, err := storage.GetByCargoID(context.Background(), 999)
+	result, err := storage.GetByCargoID(context.Background(), 999, pagination.Params{Limit: 20, Offset: 0})
 	require.NoError(t, err)
-	assert.Empty(t, trackings)
+	assert.Empty(t, result.Data)
 }
 
 func TestPostgresStorage_Create(t *testing.T) {

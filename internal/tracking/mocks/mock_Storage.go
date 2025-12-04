@@ -108,73 +108,11 @@ func (_c *MockStorage_Create_Call) RunAndReturn(run func(ctx context.Context, tr
 }
 
 // GetAll provides a mock function for the type MockStorage
-func (_mock *MockStorage) GetAll(ctx context.Context) ([]tracking.Tracking, error) {
-	ret := _mock.Called(ctx)
-
-	if len(ret) == 0 {
-		panic("no return value specified for GetAll")
-	}
-
-	var r0 []tracking.Tracking
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context) ([]tracking.Tracking, error)); ok {
-		return returnFunc(ctx)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context) []tracking.Tracking); ok {
-		r0 = returnFunc(ctx)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]tracking.Tracking)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context) error); ok {
-		r1 = returnFunc(ctx)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockStorage_GetAll_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAll'
-type MockStorage_GetAll_Call struct {
-	*mock.Call
-}
-
-// GetAll is a helper method to define mock.On call
-//   - ctx context.Context
-func (_e *MockStorage_Expecter) GetAll(ctx interface{}) *MockStorage_GetAll_Call {
-	return &MockStorage_GetAll_Call{Call: _e.mock.On("GetAll", ctx)}
-}
-
-func (_c *MockStorage_GetAll_Call) Run(run func(ctx context.Context)) *MockStorage_GetAll_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		run(
-			arg0,
-		)
-	})
-	return _c
-}
-
-func (_c *MockStorage_GetAll_Call) Return(trackings []tracking.Tracking, err error) *MockStorage_GetAll_Call {
-	_c.Call.Return(trackings, err)
-	return _c
-}
-
-func (_c *MockStorage_GetAll_Call) RunAndReturn(run func(ctx context.Context) ([]tracking.Tracking, error)) *MockStorage_GetAll_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// GetAllPaginated provides a mock function for the type MockStorage
-func (_mock *MockStorage) GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[tracking.Tracking], error) {
+func (_mock *MockStorage) GetAll(ctx context.Context, params pagination.Params) (*pagination.Result[tracking.Tracking], error) {
 	ret := _mock.Called(ctx, params)
 
 	if len(ret) == 0 {
-		panic("no return value specified for GetAllPaginated")
+		panic("no return value specified for GetAll")
 	}
 
 	var r0 *pagination.Result[tracking.Tracking]
@@ -197,19 +135,19 @@ func (_mock *MockStorage) GetAllPaginated(ctx context.Context, params pagination
 	return r0, r1
 }
 
-// MockStorage_GetAllPaginated_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAllPaginated'
-type MockStorage_GetAllPaginated_Call struct {
+// MockStorage_GetAll_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAll'
+type MockStorage_GetAll_Call struct {
 	*mock.Call
 }
 
-// GetAllPaginated is a helper method to define mock.On call
+// GetAll is a helper method to define mock.On call
 //   - ctx context.Context
 //   - params pagination.Params
-func (_e *MockStorage_Expecter) GetAllPaginated(ctx interface{}, params interface{}) *MockStorage_GetAllPaginated_Call {
-	return &MockStorage_GetAllPaginated_Call{Call: _e.mock.On("GetAllPaginated", ctx, params)}
+func (_e *MockStorage_Expecter) GetAll(ctx interface{}, params interface{}) *MockStorage_GetAll_Call {
+	return &MockStorage_GetAll_Call{Call: _e.mock.On("GetAll", ctx, params)}
 }
 
-func (_c *MockStorage_GetAllPaginated_Call) Run(run func(ctx context.Context, params pagination.Params)) *MockStorage_GetAllPaginated_Call {
+func (_c *MockStorage_GetAll_Call) Run(run func(ctx context.Context, params pagination.Params)) *MockStorage_GetAll_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -227,90 +165,22 @@ func (_c *MockStorage_GetAllPaginated_Call) Run(run func(ctx context.Context, pa
 	return _c
 }
 
-func (_c *MockStorage_GetAllPaginated_Call) Return(result *pagination.Result[tracking.Tracking], err error) *MockStorage_GetAllPaginated_Call {
+func (_c *MockStorage_GetAll_Call) Return(result *pagination.Result[tracking.Tracking], err error) *MockStorage_GetAll_Call {
 	_c.Call.Return(result, err)
 	return _c
 }
 
-func (_c *MockStorage_GetAllPaginated_Call) RunAndReturn(run func(ctx context.Context, params pagination.Params) (*pagination.Result[tracking.Tracking], error)) *MockStorage_GetAllPaginated_Call {
+func (_c *MockStorage_GetAll_Call) RunAndReturn(run func(ctx context.Context, params pagination.Params) (*pagination.Result[tracking.Tracking], error)) *MockStorage_GetAll_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // GetByCargoID provides a mock function for the type MockStorage
-func (_mock *MockStorage) GetByCargoID(ctx context.Context, cargoID int) ([]tracking.Tracking, error) {
-	ret := _mock.Called(ctx, cargoID)
-
-	if len(ret) == 0 {
-		panic("no return value specified for GetByCargoID")
-	}
-
-	var r0 []tracking.Tracking
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int) ([]tracking.Tracking, error)); ok {
-		return returnFunc(ctx, cargoID)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int) []tracking.Tracking); ok {
-		r0 = returnFunc(ctx, cargoID)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]tracking.Tracking)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, int) error); ok {
-		r1 = returnFunc(ctx, cargoID)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockStorage_GetByCargoID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetByCargoID'
-type MockStorage_GetByCargoID_Call struct {
-	*mock.Call
-}
-
-// GetByCargoID is a helper method to define mock.On call
-//   - ctx context.Context
-//   - cargoID int
-func (_e *MockStorage_Expecter) GetByCargoID(ctx interface{}, cargoID interface{}) *MockStorage_GetByCargoID_Call {
-	return &MockStorage_GetByCargoID_Call{Call: _e.mock.On("GetByCargoID", ctx, cargoID)}
-}
-
-func (_c *MockStorage_GetByCargoID_Call) Run(run func(ctx context.Context, cargoID int)) *MockStorage_GetByCargoID_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 int
-		if args[1] != nil {
-			arg1 = args[1].(int)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *MockStorage_GetByCargoID_Call) Return(trackings []tracking.Tracking, err error) *MockStorage_GetByCargoID_Call {
-	_c.Call.Return(trackings, err)
-	return _c
-}
-
-func (_c *MockStorage_GetByCargoID_Call) RunAndReturn(run func(ctx context.Context, cargoID int) ([]tracking.Tracking, error)) *MockStorage_GetByCargoID_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// GetByCargoIDPaginated provides a mock function for the type MockStorage
-func (_mock *MockStorage) GetByCargoIDPaginated(ctx context.Context, cargoID int, params pagination.Params) (*pagination.Result[tracking.Tracking], error) {
+func (_mock *MockStorage) GetByCargoID(ctx context.Context, cargoID int, params pagination.Params) (*pagination.Result[tracking.Tracking], error) {
 	ret := _mock.Called(ctx, cargoID, params)
 
 	if len(ret) == 0 {
-		panic("no return value specified for GetByCargoIDPaginated")
+		panic("no return value specified for GetByCargoID")
 	}
 
 	var r0 *pagination.Result[tracking.Tracking]
@@ -333,20 +203,20 @@ func (_mock *MockStorage) GetByCargoIDPaginated(ctx context.Context, cargoID int
 	return r0, r1
 }
 
-// MockStorage_GetByCargoIDPaginated_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetByCargoIDPaginated'
-type MockStorage_GetByCargoIDPaginated_Call struct {
+// MockStorage_GetByCargoID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetByCargoID'
+type MockStorage_GetByCargoID_Call struct {
 	*mock.Call
 }
 
-// GetByCargoIDPaginated is a helper method to define mock.On call
+// GetByCargoID is a helper method to define mock.On call
 //   - ctx context.Context
 //   - cargoID int
 //   - params pagination.Params
-func (_e *MockStorage_Expecter) GetByCargoIDPaginated(ctx interface{}, cargoID interface{}, params interface{}) *MockStorage_GetByCargoIDPaginated_Call {
-	return &MockStorage_GetByCargoIDPaginated_Call{Call: _e.mock.On("GetByCargoIDPaginated", ctx, cargoID, params)}
+func (_e *MockStorage_Expecter) GetByCargoID(ctx interface{}, cargoID interface{}, params interface{}) *MockStorage_GetByCargoID_Call {
+	return &MockStorage_GetByCargoID_Call{Call: _e.mock.On("GetByCargoID", ctx, cargoID, params)}
 }
 
-func (_c *MockStorage_GetByCargoIDPaginated_Call) Run(run func(ctx context.Context, cargoID int, params pagination.Params)) *MockStorage_GetByCargoIDPaginated_Call {
+func (_c *MockStorage_GetByCargoID_Call) Run(run func(ctx context.Context, cargoID int, params pagination.Params)) *MockStorage_GetByCargoID_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -369,12 +239,12 @@ func (_c *MockStorage_GetByCargoIDPaginated_Call) Run(run func(ctx context.Conte
 	return _c
 }
 
-func (_c *MockStorage_GetByCargoIDPaginated_Call) Return(result *pagination.Result[tracking.Tracking], err error) *MockStorage_GetByCargoIDPaginated_Call {
+func (_c *MockStorage_GetByCargoID_Call) Return(result *pagination.Result[tracking.Tracking], err error) *MockStorage_GetByCargoID_Call {
 	_c.Call.Return(result, err)
 	return _c
 }
 
-func (_c *MockStorage_GetByCargoIDPaginated_Call) RunAndReturn(run func(ctx context.Context, cargoID int, params pagination.Params) (*pagination.Result[tracking.Tracking], error)) *MockStorage_GetByCargoIDPaginated_Call {
+func (_c *MockStorage_GetByCargoID_Call) RunAndReturn(run func(ctx context.Context, cargoID int, params pagination.Params) (*pagination.Result[tracking.Tracking], error)) *MockStorage_GetByCargoID_Call {
 	_c.Call.Return(run)
 	return _c
 }

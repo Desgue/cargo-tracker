@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/defermenot/cargo-tracker/internal/pagination"
 	"github.com/jmoiron/sqlx"
 	_ "github.com/lib/pq"
 	"github.com/stretchr/testify/assert"
@@ -53,24 +54,24 @@ func TestPostgresStorage_GetAll(t *testing.T) {
 
 	storage := NewPostgresStorage(db)
 
-	cargos, err := storage.GetAll(context.Background())
+	result, err := storage.GetAll(context.Background(), pagination.Params{Limit: 20, Offset: 0})
 	require.NoError(t, err)
-	assert.Len(t, cargos, 3)
+	assert.Len(t, result.Data, 3)
 
-	assert.Equal(t, 1, cargos[0].ID)
-	assert.Equal(t, "11111111-1111-1111-1111-111111111111", cargos[0].VesselID)
-	assert.Equal(t, "Electronics", cargos[0].Description)
-	assert.Equal(t, "Shanghai", cargos[0].Origin)
-	assert.Equal(t, "Rotterdam", cargos[0].Destination)
-	assert.Equal(t, StatusPending, cargos[0].Status)
+	assert.Equal(t, 1, result.Data[0].ID)
+	assert.Equal(t, "11111111-1111-1111-1111-111111111111", result.Data[0].VesselID)
+	assert.Equal(t, "Electronics", result.Data[0].Description)
+	assert.Equal(t, "Shanghai", result.Data[0].Origin)
+	assert.Equal(t, "Rotterdam", result.Data[0].Destination)
+	assert.Equal(t, StatusPending, result.Data[0].Status)
 
-	assert.Equal(t, 2, cargos[1].ID)
-	assert.Equal(t, "Furniture", cargos[1].Description)
-	assert.Equal(t, StatusInTransit, cargos[1].Status)
+	assert.Equal(t, 2, result.Data[1].ID)
+	assert.Equal(t, "Furniture", result.Data[1].Description)
+	assert.Equal(t, StatusInTransit, result.Data[1].Status)
 
-	assert.Equal(t, 3, cargos[2].ID)
-	assert.Equal(t, "Machinery", cargos[2].Description)
-	assert.Equal(t, StatusDelivered, cargos[2].Status)
+	assert.Equal(t, 3, result.Data[2].ID)
+	assert.Equal(t, "Machinery", result.Data[2].Description)
+	assert.Equal(t, StatusDelivered, result.Data[2].Status)
 }
 
 func TestPostgresStorage_GetByID(t *testing.T) {

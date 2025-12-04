@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/defermenot/cargo-tracker/internal/pagination"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 	_ "github.com/lib/pq"
@@ -75,24 +76,24 @@ func TestPostgresStorage_GetAll(t *testing.T) {
 
 	storage := NewPostgresStorage(db)
 
-	vessels, err := storage.GetAll(context.Background())
+	result, err := storage.GetAll(context.Background(), pagination.Params{Limit: 20, Offset: 0})
 	require.NoError(t, err)
-	assert.Len(t, vessels, 3)
+	assert.Len(t, result.Data, 3)
 
-	assert.Equal(t, "11111111-1111-1111-1111-111111111111", vessels[0].ID)
-	assert.Equal(t, "Test Vessel 1", vessels[0].Name)
-	assert.Equal(t, 1000, vessels[0].Capacity)
-	assert.Equal(t, "Port A", vessels[0].CurrentLocation)
+	assert.Equal(t, "11111111-1111-1111-1111-111111111111", result.Data[0].ID)
+	assert.Equal(t, "Test Vessel 1", result.Data[0].Name)
+	assert.Equal(t, 1000, result.Data[0].Capacity)
+	assert.Equal(t, "Port A", result.Data[0].CurrentLocation)
 
-	assert.Equal(t, "22222222-2222-2222-2222-222222222222", vessels[1].ID)
-	assert.Equal(t, "Test Vessel 2", vessels[1].Name)
-	assert.Equal(t, 2000, vessels[1].Capacity)
-	assert.Equal(t, "Port B", vessels[1].CurrentLocation)
+	assert.Equal(t, "22222222-2222-2222-2222-222222222222", result.Data[1].ID)
+	assert.Equal(t, "Test Vessel 2", result.Data[1].Name)
+	assert.Equal(t, 2000, result.Data[1].Capacity)
+	assert.Equal(t, "Port B", result.Data[1].CurrentLocation)
 
-	assert.Equal(t, "33333333-3333-3333-3333-333333333333", vessels[2].ID)
-	assert.Equal(t, "Test Vessel 3", vessels[2].Name)
-	assert.Equal(t, 1500, vessels[2].Capacity)
-	assert.Equal(t, "Harbor C", vessels[2].CurrentLocation)
+	assert.Equal(t, "33333333-3333-3333-3333-333333333333", result.Data[2].ID)
+	assert.Equal(t, "Test Vessel 3", result.Data[2].Name)
+	assert.Equal(t, 1500, result.Data[2].Capacity)
+	assert.Equal(t, "Harbor C", result.Data[2].CurrentLocation)
 }
 
 func TestPostgresStorage_GetByID(t *testing.T) {

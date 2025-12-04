@@ -13,8 +13,7 @@ import (
 )
 
 type Storage interface {
-	GetAll(ctx context.Context) ([]Cargo, error)
-	GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[Cargo], error)
+	GetAll(ctx context.Context, params pagination.Params) (*pagination.Result[Cargo], error)
 	GetByID(ctx context.Context, id int) (*Cargo, error)
 	Create(ctx context.Context, cargo Cargo) (*Cargo, error)
 	UpdateStatus(ctx context.Context, id int, status Status) (*Cargo, error)
@@ -48,21 +47,6 @@ func NewPostgresStorage(db *sqlx.DB) *PostgresStorage {
 	return &PostgresStorage{db: db}
 }
 
-func (s *PostgresStorage) GetAll(ctx context.Context) ([]Cargo, error) {
-	query := "SELECT id, vessel_id, description, origin, destination, status FROM cargos"
-	var models []Model
-	err := s.db.SelectContext(ctx, &models, query)
-	if err != nil {
-		log.Error().Ctx(ctx).Err(err).Msg("Failed to retrieve cargos from database")
-		return nil, err
-	}
-	cargos := make([]Cargo, 0, len(models))
-	for m := range models {
-		cargos = append(cargos, models[m].ToCargo())
-	}
-	return cargos, nil
-}
-
 func (s *PostgresStorage) GetByID(ctx context.Context, id int) (*Cargo, error) {
 	query := "SELECT id, vessel_id, description, origin, destination, status FROM cargos WHERE id=$1"
 	var model Model
@@ -94,7 +78,7 @@ func (s *PostgresStorage) Create(ctx context.Context, cargo Cargo) (*Cargo, erro
 	return &cargo, nil
 }
 
-func (s *PostgresStorage) GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[Cargo], error) {
+func (s *PostgresStorage) GetAll(ctx context.Context, params pagination.Params) (*pagination.Result[Cargo], error) {
 	query := "SELECT id, vessel_id, description, origin, destination, status FROM cargos ORDER BY id LIMIT $1 OFFSET $2"
 
 	var models []Model

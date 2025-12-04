@@ -50,7 +50,3 @@ func ParseParams(r *http.Request) Params {
 
 	return params
 }
-
-func HasPaginationParams(r *http.Request) bool {
-	return r.URL.Query().Has("limit") || r.URL.Query().Has("offset")
-}

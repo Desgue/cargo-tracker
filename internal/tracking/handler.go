@@ -16,11 +16,9 @@ import (
 
 type IService interface {
 	Create(ctx context.Context, tracking Tracking) (*Tracking, error)
-	GetAll(ctx context.Context) ([]Tracking, error)
-	GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[Tracking], error)
+	GetAll(ctx context.Context, params pagination.Params) (*pagination.Result[Tracking], error)
 	GetByID(ctx context.Context, id string) (*Tracking, error)
-	GetByCargoID(ctx context.Context, cargoID int) ([]Tracking, error)
-	GetByCargoIDPaginated(ctx context.Context, cargoID int, params pagination.Params) (*pagination.Result[Tracking], error)
+	GetByCargoID(ctx context.Context, cargoID int, params pagination.Params) (*pagination.Result[Tracking], error)
 }
 
 type CreateTrackingRequest struct {
@@ -83,40 +81,23 @@ func CreateTracking(service IService, w http.ResponseWriter, r *http.Request) {
 }
 
 func ListTracking(service IService, w http.ResponseWriter, r *http.Request) {
-	if pagination.HasPaginationParams(r) {
-		params := pagination.ParseParams(r)
-		result, err := service.GetAllPaginated(r.Context(), params)
-		if err != nil {
-			log.Error().Err(err).Msg("Failed to list paginated tracking entries")
-			response.InternalError(w, http.StatusText(http.StatusInternalServerError))
-			return
-		}
-
-		trackingResponses := make([]trackingResponse, 0, len(result.Data))
-		for _, tracking := range result.Data {
-			trackingResponses = append(trackingResponses, TrackingResponse(tracking))
-		}
-
-		response.JSON(w, http.StatusOK, pagination.Result[trackingResponse]{
-			Data:       trackingResponses,
-			Pagination: result.Pagination,
-		})
-		return
-	}
-
-	trackings, err := service.GetAll(r.Context())
+	params := pagination.ParseParams(r)
+	result, err := service.GetAll(r.Context(), params)
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to list tracking entries")
 		response.InternalError(w, http.StatusText(http.StatusInternalServerError))
 		return
 	}
 
-	trackingResponses := make([]trackingResponse, len(trackings))
-	for i, tracking := range trackings {
-		trackingResponses[i] = TrackingResponse(tracking)
+	trackingResponses := make([]trackingResponse, 0, len(result.Data))
+	for _, tracking := range result.Data {
+		trackingResponses = append(trackingResponses, TrackingResponse(tracking))
 	}
 
-	response.JSON(w, http.StatusOK, trackingResponses)
+	response.JSON(w, http.StatusOK, pagination.Result[trackingResponse]{
+		Data:       trackingResponses,
+		Pagination: result.Pagination,
+	})
 }
 
 func GetTracking(service IService, w http.ResponseWriter, r *http.Request) {
@@ -147,38 +128,21 @@ func GetTrackingByCargoID(service IService, w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	if pagination.HasPaginationParams(r) {
-		params := pagination.ParseParams(r)
-		result, err := service.GetByCargoIDPaginated(r.Context(), cargoID, params)
-		if err != nil {
-			log.Error().Err(err).Msg("Failed to get paginated tracking entries by cargo ID")
-			response.InternalError(w, http.StatusText(http.StatusInternalServerError))
-			return
-		}
-
-		trackingResponses := make([]trackingResponse, 0, len(result.Data))
-		for _, tracking := range result.Data {
-			trackingResponses = append(trackingResponses, TrackingResponse(tracking))
-		}
-
-		response.JSON(w, http.StatusOK, pagination.Result[trackingResponse]{
-			Data:       trackingResponses,
-			Pagination: result.Pagination,
-		})
-		return
-	}
-
-	trackings, err := service.GetByCargoID(r.Context(), cargoID)
+	params := pagination.ParseParams(r)
+	result, err := service.GetByCargoID(r.Context(), cargoID, params)
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to get tracking entries by cargo ID")
 		response.InternalError(w, http.StatusText(http.StatusInternalServerError))
 		return
 	}
 
-	trackingResponses := make([]trackingResponse, len(trackings))
-	for i, tracking := range trackings {
-		trackingResponses[i] = TrackingResponse(tracking)
+	trackingResponses := make([]trackingResponse, 0, len(result.Data))
+	for _, tracking := range result.Data {
+		trackingResponses = append(trackingResponses, TrackingResponse(tracking))
 	}
 
-	response.JSON(w, http.StatusOK, trackingResponses)
+	response.JSON(w, http.StatusOK, pagination.Result[trackingResponse]{
+		Data:       trackingResponses,
+		Pagination: result.Pagination,
+	})
 }

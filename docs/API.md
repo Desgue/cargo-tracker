@@ -22,33 +22,16 @@ GET /health
 ### List All Vessels
 
 ```http
-GET /vessels
 GET /vessels?limit=20&offset=0
 ```
 
-**Query Parameters** (optional)
+**Query Parameters** (optional, defaults applied)
 - `limit` (integer) - Number of results per page (default: 20, max: 100)
 - `offset` (integer) - Number of results to skip (default: 0)
 
-**Response 200 OK** (without pagination)
-```json
-[
-  {
-    "id": "vessel-1",
-    "name": "Atlantic Star",
-    "capacity": 50000,
-    "current_location": "Port of Rotterdam"
-  },
-  {
-    "id": "vessel-2",
-    "name": "Pacific Dream",
-    "capacity": 75000,
-    "current_location": "Port of Singapore"
-  }
-]
-```
+Note: Pagination is always applied. If not specified, default values are used.
 
-**Response 200 OK** (with pagination)
+**Response 200 OK**
 ```json
 {
   "data": [
@@ -141,29 +124,16 @@ Possible validation errors:
 ### List All Cargos
 
 ```http
-GET /cargos
 GET /cargos?limit=20&offset=0
 ```
 
-**Query Parameters** (optional)
+**Query Parameters** (optional, defaults applied)
 - `limit` (integer) - Number of results per page (default: 20, max: 100)
 - `offset` (integer) - Number of results to skip (default: 0)
 
-**Response 200 OK** (without pagination)
-```json
-[
-  {
-    "id": "cargo-123",
-    "description": "Electronics shipment",
-    "origin": "Shanghai",
-    "destination": "Los Angeles",
-    "status": "In Transit",
-    "vessel_id": "vessel-1"
-  }
-]
-```
+Note: Pagination is always applied. If not specified, default values are used.
 
-**Response 200 OK** (with pagination)
+**Response 200 OK**
 ```json
 {
   "data": [
@@ -306,35 +276,16 @@ Content-Type: application/json
 ### List All Tracking Entries
 
 ```http
-GET /tracking
 GET /tracking?limit=20&offset=0
 ```
 
-**Query Parameters** (optional)
+**Query Parameters** (optional, defaults applied)
 - `limit` (integer) - Number of results per page (default: 20, max: 100)
 - `offset` (integer) - Number of results to skip (default: 0)
 
-**Response 200 OK** (without pagination)
-```json
-[
-  {
-    "id": "tracking-uuid-1",
-    "cargo_id": 1,
-    "location": "Port of Rotterdam",
-    "status": "pending",
-    "timestamp": "2025-11-04T10:00:00Z"
-  },
-  {
-    "id": "tracking-uuid-2",
-    "cargo_id": 1,
-    "location": "Atlantic Ocean",
-    "status": "in_transit",
-    "timestamp": "2025-11-05T10:00:00Z"
-  }
-]
-```
+Note: Pagination is always applied. If not specified, default values are used.
 
-**Response 200 OK** (with pagination)
+**Response 200 OK**
 ```json
 {
   "data": [
@@ -426,38 +377,19 @@ GET /tracking/{id}
 ### Get Tracking Entries by Cargo ID
 
 ```http
-GET /tracking/cargo/{cargoID}
 GET /tracking/cargo/{cargoID}?limit=20&offset=0
 ```
 
 **Path Parameters**
 - `cargoID` (integer, required) - Cargo ID
 
-**Query Parameters** (optional)
+**Query Parameters** (optional, defaults applied)
 - `limit` (integer) - Number of results per page (default: 20, max: 100)
 - `offset` (integer) - Number of results to skip (default: 0)
 
-**Response 200 OK** (without pagination)
-```json
-[
-  {
-    "id": "tracking-uuid-1",
-    "cargo_id": 1,
-    "location": "Port of Rotterdam",
-    "status": "pending",
-    "timestamp": "2025-11-04T10:00:00Z"
-  },
-  {
-    "id": "tracking-uuid-2",
-    "cargo_id": 1,
-    "location": "Atlantic Ocean",
-    "status": "in_transit",
-    "timestamp": "2025-11-05T10:00:00Z"
-  }
-]
-```
+Note: Pagination is always applied. If not specified, default values are used.
 
-**Response 200 OK** (with pagination)
+**Response 200 OK**
 ```json
 {
   "data": [

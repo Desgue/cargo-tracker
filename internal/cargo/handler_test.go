@@ -10,6 +10,7 @@ import (
 
 	"github.com/defermenot/cargo-tracker/internal/cargo"
 	"github.com/defermenot/cargo-tracker/internal/cargo/mocks"
+	"github.com/defermenot/cargo-tracker/internal/pagination"
 	"github.com/defermenot/cargo-tracker/internal/response"
 	"github.com/gorilla/mux"
 	"github.com/stretchr/testify/assert"
@@ -201,7 +202,14 @@ func TestListCargos(t *testing.T) {
 			{ID: 2, Description: "Furniture", Origin: "Tokyo", Destination: "NYC", Status: cargo.StatusInTransit},
 		}
 
-		mockService.EXPECT().GetAll(mock.Anything).Return(expectedCargos, nil)
+		mockService.EXPECT().GetAll(mock.Anything, mock.Anything).Return(&pagination.Result[cargo.Cargo]{
+			Data: expectedCargos,
+			Pagination: pagination.Response{
+				Limit:   20,
+				Offset:  0,
+				HasNext: false,
+			},
+		}, nil)
 
 		req := httptest.NewRequest(http.MethodGet, "/cargo", nil)
 		w := httptest.NewRecorder()
@@ -211,18 +219,21 @@ func TestListCargos(t *testing.T) {
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.Equal(t, "application/json", w.Header().Get("Content-Type"))
 
-		var actualCargos []map[string]any
-		err := json.NewDecoder(w.Body).Decode(&actualCargos)
+		var response struct {
+			Data       []map[string]any       `json:"data"`
+			Pagination map[string]any         `json:"pagination"`
+		}
+		err := json.NewDecoder(w.Body).Decode(&response)
 		assert.NoError(t, err)
-		assert.Len(t, actualCargos, 2)
-		assert.Equal(t, "Electronics", actualCargos[0]["description"])
+		assert.Len(t, response.Data, 2)
+		assert.Equal(t, "Electronics", response.Data[0]["description"])
 	})
 
 	t.Run("service error", func(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		serviceErr := errors.New("database connection failed")
 
-		mockService.EXPECT().GetAll(mock.Anything).Return(nil, serviceErr)
+		mockService.EXPECT().GetAll(mock.Anything, mock.Anything).Return(nil, serviceErr)
 
 		req := httptest.NewRequest(http.MethodGet, "/cargo", nil)
 		w := httptest.NewRecorder()

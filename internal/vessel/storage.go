@@ -35,21 +35,6 @@ func NewPostgresStorage(db *sqlx.DB) *PostgresStorage {
 	return &PostgresStorage{db: db}
 }
 
-func (s *PostgresStorage) GetAll(ctx context.Context) ([]Vessel, error) {
-	query := "SELECT id, name, capacity, current_location FROM vessels"
-	var models []Model
-	err := s.db.SelectContext(ctx, &models, query)
-	if err != nil {
-		log.Error().Ctx(ctx).Err(err).Msg("Failed to retrieve vessels from database")
-		return nil, err
-	}
-	vessels := make([]Vessel, 0, len(models))
-	for m := range models {
-		vessels = append(vessels, models[m].ToVessel())
-	}
-	return vessels, nil
-}
-
 func (s *PostgresStorage) GetByID(ctx context.Context, id string) (*Vessel, error) {
 	query := "SELECT id, name, capacity, current_location FROM vessels WHERE id=$1"
 	var model Model
@@ -65,7 +50,7 @@ func (s *PostgresStorage) GetByID(ctx context.Context, id string) (*Vessel, erro
 	return &vessel, nil
 }
 
-func (s *PostgresStorage) GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[Vessel], error) {
+func (s *PostgresStorage) GetAll(ctx context.Context, params pagination.Params) (*pagination.Result[Vessel], error) {
 	query := "SELECT id, name, capacity, current_location FROM vessels ORDER BY id LIMIT $1 OFFSET $2"
 
 	var models []Model

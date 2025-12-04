@@ -108,73 +108,11 @@ func (_c *MockStorage_Create_Call) RunAndReturn(run func(ctx context.Context, ve
 }
 
 // GetAll provides a mock function for the type MockStorage
-func (_mock *MockStorage) GetAll(ctx context.Context) ([]vessel.Vessel, error) {
-	ret := _mock.Called(ctx)
-
-	if len(ret) == 0 {
-		panic("no return value specified for GetAll")
-	}
-
-	var r0 []vessel.Vessel
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context) ([]vessel.Vessel, error)); ok {
-		return returnFunc(ctx)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context) []vessel.Vessel); ok {
-		r0 = returnFunc(ctx)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]vessel.Vessel)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context) error); ok {
-		r1 = returnFunc(ctx)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockStorage_GetAll_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAll'
-type MockStorage_GetAll_Call struct {
-	*mock.Call
-}
-
-// GetAll is a helper method to define mock.On call
-//   - ctx context.Context
-func (_e *MockStorage_Expecter) GetAll(ctx interface{}) *MockStorage_GetAll_Call {
-	return &MockStorage_GetAll_Call{Call: _e.mock.On("GetAll", ctx)}
-}
-
-func (_c *MockStorage_GetAll_Call) Run(run func(ctx context.Context)) *MockStorage_GetAll_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		run(
-			arg0,
-		)
-	})
-	return _c
-}
-
-func (_c *MockStorage_GetAll_Call) Return(vessels []vessel.Vessel, err error) *MockStorage_GetAll_Call {
-	_c.Call.Return(vessels, err)
-	return _c
-}
-
-func (_c *MockStorage_GetAll_Call) RunAndReturn(run func(ctx context.Context) ([]vessel.Vessel, error)) *MockStorage_GetAll_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// GetAllPaginated provides a mock function for the type MockStorage
-func (_mock *MockStorage) GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[vessel.Vessel], error) {
+func (_mock *MockStorage) GetAll(ctx context.Context, params pagination.Params) (*pagination.Result[vessel.Vessel], error) {
 	ret := _mock.Called(ctx, params)
 
 	if len(ret) == 0 {
-		panic("no return value specified for GetAllPaginated")
+		panic("no return value specified for GetAll")
 	}
 
 	var r0 *pagination.Result[vessel.Vessel]
@@ -197,19 +135,19 @@ func (_mock *MockStorage) GetAllPaginated(ctx context.Context, params pagination
 	return r0, r1
 }
 
-// MockStorage_GetAllPaginated_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAllPaginated'
-type MockStorage_GetAllPaginated_Call struct {
+// MockStorage_GetAll_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAll'
+type MockStorage_GetAll_Call struct {
 	*mock.Call
 }
 
-// GetAllPaginated is a helper method to define mock.On call
+// GetAll is a helper method to define mock.On call
 //   - ctx context.Context
 //   - params pagination.Params
-func (_e *MockStorage_Expecter) GetAllPaginated(ctx interface{}, params interface{}) *MockStorage_GetAllPaginated_Call {
-	return &MockStorage_GetAllPaginated_Call{Call: _e.mock.On("GetAllPaginated", ctx, params)}
+func (_e *MockStorage_Expecter) GetAll(ctx interface{}, params interface{}) *MockStorage_GetAll_Call {
+	return &MockStorage_GetAll_Call{Call: _e.mock.On("GetAll", ctx, params)}
 }
 
-func (_c *MockStorage_GetAllPaginated_Call) Run(run func(ctx context.Context, params pagination.Params)) *MockStorage_GetAllPaginated_Call {
+func (_c *MockStorage_GetAll_Call) Run(run func(ctx context.Context, params pagination.Params)) *MockStorage_GetAll_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -227,12 +165,12 @@ func (_c *MockStorage_GetAllPaginated_Call) Run(run func(ctx context.Context, pa
 	return _c
 }
 
-func (_c *MockStorage_GetAllPaginated_Call) Return(result *pagination.Result[vessel.Vessel], err error) *MockStorage_GetAllPaginated_Call {
+func (_c *MockStorage_GetAll_Call) Return(result *pagination.Result[vessel.Vessel], err error) *MockStorage_GetAll_Call {
 	_c.Call.Return(result, err)
 	return _c
 }
 
-func (_c *MockStorage_GetAllPaginated_Call) RunAndReturn(run func(ctx context.Context, params pagination.Params) (*pagination.Result[vessel.Vessel], error)) *MockStorage_GetAllPaginated_Call {
+func (_c *MockStorage_GetAll_Call) RunAndReturn(run func(ctx context.Context, params pagination.Params) (*pagination.Result[vessel.Vessel], error)) *MockStorage_GetAll_Call {
 	_c.Call.Return(run)
 	return _c
 }

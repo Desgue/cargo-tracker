@@ -15,8 +15,7 @@ import (
 
 type IService interface {
 	Create(ctx context.Context, cargo Cargo) (*Cargo, error)
-	GetAll(ctx context.Context) ([]Cargo, error)
-	GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[Cargo], error)
+	GetAll(ctx context.Context, params pagination.Params) (*pagination.Result[Cargo], error)
 	GetByID(ctx context.Context, id int) (*Cargo, error)
 	UpdateStatus(ctx context.Context, id int, status Status) (*Cargo, error)
 }
@@ -84,38 +83,23 @@ func CreateCargo(service IService, w http.ResponseWriter, r *http.Request) {
 }
 
 func ListCargos(service IService, w http.ResponseWriter, r *http.Request) {
-	if pagination.HasPaginationParams(r) {
-		params := pagination.ParseParams(r)
-		result, err := service.GetAllPaginated(r.Context(), params)
-		if err != nil {
-			log.Error().Err(err).Msg("Failed to get paginated cargos from service")
-			response.InternalError(w, http.StatusText(http.StatusInternalServerError))
-			return
-		}
-
-		cargoResponses := make([]cargoResponse, 0, len(result.Data))
-		for _, cargo := range result.Data {
-			cargoResponses = append(cargoResponses, CargoResponse(cargo))
-		}
-
-		response.JSON(w, http.StatusOK, pagination.Result[cargoResponse]{
-			Data:       cargoResponses,
-			Pagination: result.Pagination,
-		})
-		return
-	}
-
-	cargos, err := service.GetAll(r.Context())
+	params := pagination.ParseParams(r)
+	result, err := service.GetAll(r.Context(), params)
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to get cargos from service")
 		response.InternalError(w, http.StatusText(http.StatusInternalServerError))
 		return
 	}
-	var cargoResponses []cargoResponse
-	for _, cargo := range cargos {
+
+	cargoResponses := make([]cargoResponse, 0, len(result.Data))
+	for _, cargo := range result.Data {
 		cargoResponses = append(cargoResponses, CargoResponse(cargo))
 	}
-	response.JSON(w, http.StatusOK, cargoResponses)
+
+	response.JSON(w, http.StatusOK, pagination.Result[cargoResponse]{
+		Data:       cargoResponses,
+		Pagination: result.Pagination,
+	})
 }
 
 func GetCargo(service IService, w http.ResponseWriter, r *http.Request) {

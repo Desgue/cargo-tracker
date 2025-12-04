@@ -108,73 +108,11 @@ func (_c *MockIService_Create_Call) RunAndReturn(run func(ctx context.Context, c
 }
 
 // GetAll provides a mock function for the type MockIService
-func (_mock *MockIService) GetAll(ctx context.Context) ([]cargo.Cargo, error) {
-	ret := _mock.Called(ctx)
-
-	if len(ret) == 0 {
-		panic("no return value specified for GetAll")
-	}
-
-	var r0 []cargo.Cargo
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context) ([]cargo.Cargo, error)); ok {
-		return returnFunc(ctx)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context) []cargo.Cargo); ok {
-		r0 = returnFunc(ctx)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]cargo.Cargo)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context) error); ok {
-		r1 = returnFunc(ctx)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockIService_GetAll_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAll'
-type MockIService_GetAll_Call struct {
-	*mock.Call
-}
-
-// GetAll is a helper method to define mock.On call
-//   - ctx context.Context
-func (_e *MockIService_Expecter) GetAll(ctx interface{}) *MockIService_GetAll_Call {
-	return &MockIService_GetAll_Call{Call: _e.mock.On("GetAll", ctx)}
-}
-
-func (_c *MockIService_GetAll_Call) Run(run func(ctx context.Context)) *MockIService_GetAll_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		run(
-			arg0,
-		)
-	})
-	return _c
-}
-
-func (_c *MockIService_GetAll_Call) Return(cargos []cargo.Cargo, err error) *MockIService_GetAll_Call {
-	_c.Call.Return(cargos, err)
-	return _c
-}
-
-func (_c *MockIService_GetAll_Call) RunAndReturn(run func(ctx context.Context) ([]cargo.Cargo, error)) *MockIService_GetAll_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// GetAllPaginated provides a mock function for the type MockIService
-func (_mock *MockIService) GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[cargo.Cargo], error) {
+func (_mock *MockIService) GetAll(ctx context.Context, params pagination.Params) (*pagination.Result[cargo.Cargo], error) {
 	ret := _mock.Called(ctx, params)
 
 	if len(ret) == 0 {
-		panic("no return value specified for GetAllPaginated")
+		panic("no return value specified for GetAll")
 	}
 
 	var r0 *pagination.Result[cargo.Cargo]
@@ -197,19 +135,19 @@ func (_mock *MockIService) GetAllPaginated(ctx context.Context, params paginatio
 	return r0, r1
 }
 
-// MockIService_GetAllPaginated_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAllPaginated'
-type MockIService_GetAllPaginated_Call struct {
+// MockIService_GetAll_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAll'
+type MockIService_GetAll_Call struct {
 	*mock.Call
 }
 
-// GetAllPaginated is a helper method to define mock.On call
+// GetAll is a helper method to define mock.On call
 //   - ctx context.Context
 //   - params pagination.Params
-func (_e *MockIService_Expecter) GetAllPaginated(ctx interface{}, params interface{}) *MockIService_GetAllPaginated_Call {
-	return &MockIService_GetAllPaginated_Call{Call: _e.mock.On("GetAllPaginated", ctx, params)}
+func (_e *MockIService_Expecter) GetAll(ctx interface{}, params interface{}) *MockIService_GetAll_Call {
+	return &MockIService_GetAll_Call{Call: _e.mock.On("GetAll", ctx, params)}
 }
 
-func (_c *MockIService_GetAllPaginated_Call) Run(run func(ctx context.Context, params pagination.Params)) *MockIService_GetAllPaginated_Call {
+func (_c *MockIService_GetAll_Call) Run(run func(ctx context.Context, params pagination.Params)) *MockIService_GetAll_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -227,12 +165,12 @@ func (_c *MockIService_GetAllPaginated_Call) Run(run func(ctx context.Context, p
 	return _c
 }
 
-func (_c *MockIService_GetAllPaginated_Call) Return(result *pagination.Result[cargo.Cargo], err error) *MockIService_GetAllPaginated_Call {
+func (_c *MockIService_GetAll_Call) Return(result *pagination.Result[cargo.Cargo], err error) *MockIService_GetAll_Call {
 	_c.Call.Return(result, err)
 	return _c
 }
 
-func (_c *MockIService_GetAllPaginated_Call) RunAndReturn(run func(ctx context.Context, params pagination.Params) (*pagination.Result[cargo.Cargo], error)) *MockIService_GetAllPaginated_Call {
+func (_c *MockIService_GetAll_Call) RunAndReturn(run func(ctx context.Context, params pagination.Params) (*pagination.Result[cargo.Cargo], error)) *MockIService_GetAll_Call {
 	_c.Call.Return(run)
 	return _c
 }

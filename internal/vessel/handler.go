@@ -14,8 +14,7 @@ import (
 )
 
 type IService interface {
-	GetAll(ctx context.Context) ([]Vessel, error)
-	GetAllPaginated(ctx context.Context, params pagination.Params) (*pagination.Result[Vessel], error)
+	GetAll(ctx context.Context, params pagination.Params) (*pagination.Result[Vessel], error)
 	GetByID(ctx context.Context, id string) (*Vessel, error)
 	Create(ctx context.Context, vessel Vessel) (*Vessel, error)
 }
@@ -43,38 +42,23 @@ func toVesselResponse(v Vessel) VesselResponse {
 }
 
 func ListVessels(service IService, w http.ResponseWriter, r *http.Request) {
-	if pagination.HasPaginationParams(r) {
-		params := pagination.ParseParams(r)
-		result, err := service.GetAllPaginated(r.Context(), params)
-		if err != nil {
-			log.Error().Err(err).Msg("Failed to get paginated vessels from service")
-			response.InternalError(w, http.StatusText(http.StatusInternalServerError))
-			return
-		}
-
-		vesselResponses := make([]VesselResponse, 0, len(result.Data))
-		for _, v := range result.Data {
-			vesselResponses = append(vesselResponses, toVesselResponse(v))
-		}
-
-		response.JSON(w, http.StatusOK, pagination.Result[VesselResponse]{
-			Data:       vesselResponses,
-			Pagination: result.Pagination,
-		})
-		return
-	}
-
-	vessels, err := service.GetAll(r.Context())
+	params := pagination.ParseParams(r)
+	result, err := service.GetAll(r.Context(), params)
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to get vessels from service")
 		response.InternalError(w, http.StatusText(http.StatusInternalServerError))
 		return
 	}
-	var vesselResponses []VesselResponse
-	for _, v := range vessels {
+
+	vesselResponses := make([]VesselResponse, 0, len(result.Data))
+	for _, v := range result.Data {
 		vesselResponses = append(vesselResponses, toVesselResponse(v))
 	}
-	response.JSON(w, http.StatusOK, vesselResponses)
+
+	response.JSON(w, http.StatusOK, pagination.Result[VesselResponse]{
+		Data:       vesselResponses,
+		Pagination: result.Pagination,
+	})
 }
 
 func GetVessel(service IService, w http.ResponseWriter, r *http.Request) {

@@ -54,9 +54,9 @@ paths:
     get:
       summary: List all vessels
       description: |
-        Retrieve a list of all vessels in the system. Supports optional pagination.
+        Retrieve a paginated list of all vessels in the system.
 
-        When pagination parameters (`limit` or `offset`) are provided, the response will include pagination metadata.
+        Pagination is always applied. If parameters are not provided, default values are used (limit: 20, offset: 0).
       operationId: listVessels
       tags:
         - Vessels
@@ -65,29 +65,14 @@ paths:
         - $ref: '#/components/parameters/OffsetParam'
       responses:
         '200':
-          description: List of vessels
+          description: Paginated list of vessels
           content:
             application/json:
               schema:
-                oneOf:
-                  - type: array
-                    items:
-                      $ref: '#/components/schemas/VesselResponse'
-                  - $ref: '#/components/schemas/VesselPaginatedResponse'
+                $ref: '#/components/schemas/VesselPaginatedResponse'
               examples:
-                simple:
-                  summary: Without pagination
-                  value:
-                    - id: vessel-1
-                      name: Atlantic Star
-                      capacity: 50000
-                      current_location: Port of Rotterdam
-                    - id: vessel-2
-                      name: Pacific Dream
-                      capacity: 75000
-                      current_location: Port of Singapore
-                paginated:
-                  summary: With pagination
+                default:
+                  summary: Paginated list
                   value:
                     data:
                       - id: vessel-1
@@ -181,9 +166,9 @@ paths:
     get:
       summary: List all cargos
       description: |
-        Retrieve a list of all cargo shipments. Supports optional pagination.
+        Retrieve a paginated list of all cargo shipments.
 
-        When pagination parameters (`limit` or `offset`) are provided, the response will include pagination metadata.
+        Pagination is always applied. If parameters are not provided, default values are used (limit: 20, offset: 0).
       operationId: listCargos
       tags:
         - Cargos
@@ -192,27 +177,14 @@ paths:
         - $ref: '#/components/parameters/OffsetParam'
       responses:
         '200':
-          description: List of cargos
+          description: Paginated list of cargos
           content:
             application/json:
               schema:
-                oneOf:
-                  - type: array
-                    items:
-                      $ref: '#/components/schemas/CargoResponse'
-                  - $ref: '#/components/schemas/CargoPaginatedResponse'
+                $ref: '#/components/schemas/CargoPaginatedResponse'
               examples:
-                simple:
-                  summary: Without pagination
-                  value:
-                    - id: 1
-                      description: Electronics shipment
-                      origin: Shanghai
-                      destination: Los Angeles
-                      status: In Transit
-                      vessel_id: vessel-1
-                paginated:
-                  summary: With pagination
+                default:
+                  summary: Paginated list
                   value:
                     data:
                       - id: 1
@@ -368,9 +340,9 @@ paths:
     get:
       summary: List all tracking entries
       description: |
-        Retrieve all tracking entries in the system. Supports optional pagination.
+        Retrieve a paginated list of all tracking entries in the system.
 
-        When pagination parameters (`limit` or `offset`) are provided, the response will include pagination metadata.
+        Pagination is always applied. If parameters are not provided, default values are used (limit: 20, offset: 0).
       operationId: listTracking
       tags:
         - Tracking
@@ -379,31 +351,14 @@ paths:
         - $ref: '#/components/parameters/OffsetParam'
       responses:
         '200':
-          description: List of tracking entries
+          description: Paginated list of tracking entries
           content:
             application/json:
               schema:
-                oneOf:
-                  - type: array
-                    items:
-                      $ref: '#/components/schemas/TrackingResponse'
-                  - $ref: '#/components/schemas/TrackingPaginatedResponse'
+                $ref: '#/components/schemas/TrackingPaginatedResponse'
               examples:
-                simple:
-                  summary: Without pagination
-                  value:
-                    - id: tracking-uuid-1
-                      cargo_id: 1
-                      location: Port of Rotterdam
-                      status: pending
-                      timestamp: '2025-11-04T10:00:00Z'
-                    - id: tracking-uuid-2
-                      cargo_id: 1
-                      location: Atlantic Ocean
-                      status: in_transit
-                      timestamp: '2025-11-05T10:00:00Z'
-                paginated:
-                  summary: With pagination
+                default:
+                  summary: Paginated list
                   value:
                     data:
                       - id: tracking-uuid-1
@@ -501,9 +456,9 @@ paths:
     get:
       summary: Get tracking entries by cargo ID
       description: |
-        Retrieve all tracking entries for a specific cargo shipment. Supports optional pagination.
+        Retrieve a paginated list of tracking entries for a specific cargo shipment.
 
-        Returns tracking history in chronological order.
+        Pagination is always applied. If parameters are not provided, default values are used (limit: 20, offset: 0). Returns tracking history in chronological order.
       operationId: getTrackingByCargoID
       tags:
         - Tracking
@@ -522,31 +477,14 @@ paths:
         - $ref: '#/components/parameters/OffsetParam'
       responses:
         '200':
-          description: List of tracking entries for the cargo
+          description: Paginated list of tracking entries for the cargo
           content:
             application/json:
               schema:
-                oneOf:
-                  - type: array
-                    items:
-                      $ref: '#/components/schemas/TrackingResponse'
-                  - $ref: '#/components/schemas/TrackingPaginatedResponse'
+                $ref: '#/components/schemas/TrackingPaginatedResponse'
               examples:
-                simple:
-                  summary: Without pagination
-                  value:
-                    - id: tracking-uuid-1
-                      cargo_id: 1
-                      location: Port of Rotterdam
-                      status: pending
-                      timestamp: '2025-11-04T10:00:00Z'
-                    - id: tracking-uuid-2
-                      cargo_id: 1
-                      location: Atlantic Ocean
-                      status: in_transit
-                      timestamp: '2025-11-05T10:00:00Z'
-                paginated:
-                  summary: With pagination
+                default:
+                  summary: Paginated list
                   value:
                     data:
                       - id: tracking-uuid-1

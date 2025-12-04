@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/defermenot/cargo-tracker/internal/pagination"
 	"github.com/defermenot/cargo-tracker/internal/response"
 	"github.com/defermenot/cargo-tracker/internal/vessel"
 	"github.com/defermenot/cargo-tracker/internal/vessel/mocks"
@@ -24,7 +25,14 @@ func TestListVessels(t *testing.T) {
 			{ID: uuid.New().String(), Name: "Vessel B", Capacity: 2000, CurrentLocation: "Port B"},
 		}
 
-		mockService.EXPECT().GetAll(mock.Anything).Return(expectedVessels, nil)
+		mockService.EXPECT().GetAll(mock.Anything, mock.Anything).Return(&pagination.Result[vessel.Vessel]{
+			Data: expectedVessels,
+			Pagination: pagination.Response{
+				Limit:   20,
+				Offset:  0,
+				HasNext: false,
+			},
+		}, nil)
 
 		req := httptest.NewRequest(http.MethodGet, "/vessels", nil)
 		w := httptest.NewRecorder()
@@ -34,17 +42,21 @@ func TestListVessels(t *testing.T) {
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.Equal(t, "application/json", w.Header().Get("Content-Type"))
 
-		var actualVessels []vessel.Vessel
-		err := json.NewDecoder(w.Body).Decode(&actualVessels)
+		var response struct {
+			Data       []vessel.VesselResponse `json:"data"`
+			Pagination map[string]any          `json:"pagination"`
+		}
+		err := json.NewDecoder(w.Body).Decode(&response)
 		assert.NoError(t, err)
-		assert.Equal(t, expectedVessels, actualVessels)
+		assert.Len(t, response.Data, 2)
+		assert.Equal(t, "Vessel A", response.Data[0].Name)
 	})
 
 	t.Run("service error", func(t *testing.T) {
 		mockService := mocks.NewMockIService(t)
 		serviceErr := errors.New("database connection failed")
 
-		mockService.EXPECT().GetAll(mock.Anything).Return(nil, serviceErr)
+		mockService.EXPECT().GetAll(mock.Anything, mock.Anything).Return(nil, serviceErr)
 
 		req := httptest.NewRequest(http.MethodGet, "/vessels", nil)
 		w := httptest.NewRecorder()
