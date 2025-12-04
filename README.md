@@ -4,17 +4,14 @@ RESTful API for logistics management - tracking cargo shipments via vessels.
 
 ## Prerequisites
 
-- Go 1.21+
 - Docker and Docker Compose
 - Make
-- PostgreSQL (for local development without Docker)
 
 ## Setup
 
-### Option 1: Docker (Recommended)
-
 ```bash
-# Start all services (API + PostgreSQL)
+# Start all services (API + PostgreSQL + Kafka)
+# This automatically runs migrations and seeds test data
 make up
 
 # View API logs
@@ -23,56 +20,34 @@ make logs-api
 # View database logs
 make logs-db
 
+# View migration logs
+make logs-migrate
+
 # Stop all services
 make down
 ```
 
 The API will be available at `http://localhost:8080`
 
-### Option 2: Local Development
-
-```bash
-# 1. Install dependencies
-go mod download
-
-# 2. Ensure PostgreSQL is running and create a database
-createdb cargo_tracker
-
-# 3. Run migrations
-make migrate-up
-
-# 4. Run the application
-go run cmd/api/main.go
-```
-
-The API will be available at `http://localhost:8080`
+**Note**: The database is automatically seeded with test data on startup
 
 ## Make Commands
 
 | Command | Description |
 |---------|-------------|
-| `make up` | Start Docker containers |
+| `make up` | Start Docker containers (auto-runs migrations & seeds) |
 | `make down` | Stop Docker containers |
 | `make logs-api` | View API logs |
 | `make logs-db` | View database logs |
-| `make migrate-up` | Run database migrations |
-| `make migrate-down` | Rollback last migration |
+| `make logs-migrate` | View migration logs |
 | `make test` | Run all tests with race detection |
 | `make mock` | Generate test mocks |
 | `make clean` | Clean build artifacts and Docker resources |
 
 ## Running the Project
 
-### With Docker
 ```bash
 make up
-```
-
-### Local
-```bash
-# Terminal 1: Ensure PostgreSQL is running
-# Terminal 2: Run the API
-go run cmd/api/main.go
 ```
 
 ### Verify it's working
@@ -84,6 +59,41 @@ Expected response:
 ```json
 {"status":"ok"}
 ```
+
+## Testing
+
+### Run All Tests
+```bash
+make test
+```
+
+This runs:
+- Unit tests (handlers with mocked services)
+- Integration tests (storage layer with test database via testcontainers)
+- Race condition detection
+
+### Run Specific Tests
+```bash
+# Test a specific package
+go test ./internal/cargo/...
+
+# Test with coverage
+go test -cover ./...
+
+# Test with coverage report
+go test -coverprofile=coverage.out ./...
+go tool cover -html=coverage.out
+
+# Run a specific test
+go test -race -run TestCreateCargo ./internal/cargo/...
+```
+
+### Generate Mocks
+```bash
+make mock
+```
+
+Generates test mocks for service and storage interfaces using mockery.
 
 ## API Documentation
 
@@ -111,13 +121,14 @@ curl -X POST http://localhost:8080/cargos \
 
 For information about the system architecture, design patterns, and technical decisions:
 - **[Architecture](docs/ARCHITECTURE.md)** - System design and structure
-- **[Design Decisions](docs/DESIGN_DECISIONS.md)** - Explanation of key design choices *(coming soon)*
 
 ## Technology Stack
 
-- **Language**: Go 1.24.5
+- **Language**: Go 1.21+
 - **HTTP Router**: gorilla/mux
 - **Database**: PostgreSQL
 - **Database Driver**: sqlx
 - **Migrations**: golang-migrate
+- **Message Broker**: Apache Kafka
+- **Event Processing**: Watermill
 - **Logging**: zerolog
