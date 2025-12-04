@@ -1,6 +1,7 @@
 package vessel_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -160,5 +161,44 @@ func TestGetVessel(t *testing.T) {
 		err := json.NewDecoder(w.Body).Decode(&errResp)
 		assert.NoError(t, err)
 		assert.Equal(t, http.StatusText(http.StatusInternalServerError), errResp.Error)
+	})
+}
+
+func TestCreateVessel(t *testing.T) {
+	t.Run("success", func(t *testing.T) {
+		mockService := mocks.NewMockIService(t)
+		reqBody := vessel.CreateVesselRequest{
+			Name:            "New Vessel",
+			Capacity:        5000,
+			CurrentLocation: "Port X",
+		}
+		expectedVessel := &vessel.Vessel{
+			ID:              "123e4567-e89b-12d3-a456-426614174000",
+			Name:            "New Vessel",
+			Capacity:        5000,
+			CurrentLocation: "Port X",
+		}
+
+		mockService.EXPECT().Create(mock.Anything, vessel.Vessel{
+			Name:            reqBody.Name,
+			Capacity:        reqBody.Capacity,
+			CurrentLocation: reqBody.CurrentLocation,
+		}).Return(expectedVessel, nil)
+
+		body, _ := json.Marshal(reqBody)
+		req := httptest.NewRequest(http.MethodPost, "/vessels", bytes.NewBuffer(body))
+		w := httptest.NewRecorder()
+
+		vessel.CreateVessel(mockService, w, req)
+
+		assert.Equal(t, http.StatusCreated, w.Code)
+		assert.Equal(t, "application/json", w.Header().Get("Content-Type"))
+
+		var response map[string]any
+		err := json.NewDecoder(w.Body).Decode(&response)
+		assert.NoError(t, err)
+		assert.Equal(t, "New Vessel", response["name"])
+		assert.Equal(t, float64(5000), response["capacity"])
+		assert.Equal(t, "Port X", response["current_location"])
 	})
 }
