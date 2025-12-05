@@ -6,7 +6,6 @@ BUILD_DIR=bin
 clean:
 	@rm -rf $(BUILD_DIR)
 	@docker compose down -v --remove-orphans
-	@docker system prune -f
 
 mock:
 	@mockery
